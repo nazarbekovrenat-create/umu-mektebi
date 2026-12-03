@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMU Mektebi — Ta'lim Platformasi | Nukus, Qoraqalpog'iston</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        umu: {
+                            orange: '#FF7A00',
+                            orangeDark: '#E66900',
+                            orangeLight: '#FFF7ED',
+                            orangeBorder: '#FFEDD5',
+                            slate: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal { animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* ===== SCOPED VOCABULARY TRAINER STYLES (#vocab-app) ===== */
+        #vocab-app {
+            --bg: #fff7ed;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --line: #fed7aa;
+            --accent: #FF7A00;
+            --on: #ffffff;
+            --accent2: #ffedd5;
+            --good: #16a34a;
+            --goodbg: #e8f7ee;
+            --bad: #dc2626;
+            --badbg: #fdecec;
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        #vocab-app * { box-sizing: border-box; }
+        #vocab-app .v-wrap { max-width: 880px; margin: 0 auto; }
+        #vocab-app .v-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+        #vocab-app .v-header h2 { font-size: 22px; font-weight: 800; margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        #vocab-app #stats { display: flex; gap: 12px; font-weight: 700; font-size: 14px; background: #fff; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); }
+        #vocab-app #stats small { color: var(--muted); font-weight: 500; }
+        #vocab-app button, #vocab-app select, #vocab-app input[type="text"] { font: inherit; color: var(--text); }
+        #vocab-app button, #vocab-app select {
+            background: var(--panel);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        #vocab-app button:hover, #vocab-app select:hover { border-color: var(--accent); }
+        #vocab-app button.primary, #vocab-app .tabs button.on {
+            background: var(--accent);
+            color: var(--on);
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+        }
+        #vocab-app button.good { border-color: var(--good); color: var(--good); font-weight: 600; }
+        #vocab-app button.bad { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+        #vocab-app button[aria-pressed="true"] { background: var(--accent2); border-color: var(--accent); font-weight: 700; }
+        #vocab-app button:disabled { cursor: default; opacity: 0.5; }
+        #vocab-app .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0 12px; }
+        #vocab-app .tabs button { padding: 11px 6px; font-weight: 700; font-size: 14px; }
+        @media (max-width: 700px) { #vocab-app .tabs { grid-template-columns: repeat(3, 1fr); } }
+        #vocab-app .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        #vocab-app .bar select { max-width: 100%; }
+        #vocab-app .panel { background: var(--panel); border: 1px solid #e2e8f0; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); }
+        #vocab-app .center { text-align: center; }
+        #vocab-app .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin: 6px 2px; }
+        #vocab-app .tg { display: flex; gap: 6px; flex-wrap: wrap; }
+        #vocab-app .tg button { padding: 5px 10px; font-size: 13px; }
+        #vocab-app .badge, #vocab-app .tag { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--accent2); color: #9a3412; font-weight: 600; }
+        #vocab-app .badge.good { background: var(--goodbg); color: var(--good); }
+        #vocab-app .badge.bad { background: var(--badbg); color: var(--bad); }
+        #vocab-app .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+        #vocab-app .scene { perspective: 1000px; height: 270px; cursor: pointer; margin: 10px 0; }
+        #vocab-app .card { position: relative; width: 100%; height: 100%; transition: transform .5s; transform-style: preserve-3d; }
+        #vocab-app .card.flipped { transform: rotateY(180deg); }
+        #vocab-app .face {
+            position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 20px; border: 1px solid #fed7aa; background: var(--panel);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; text-align: center; box-shadow: 0 8px 25px rgba(255, 122, 0, 0.08);
+        }
+        #vocab-app .back { transform: rotateY(180deg); background: #fffaf5; }
+        #vocab-app .en { font-size: clamp(24px, 5vw, 38px); font-weight: 800; word-break: break-word; color: #0f172a; }
+        #vocab-app .cat { position: absolute; top: 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+        #vocab-app .tip { position: absolute; bottom: 14px; font-size: 12px; color: var(--muted); }
+        #vocab-app .lang { font-size: 11px; letter-spacing: .1em; color: #ea580c; font-weight: 700; margin-top: 8px; }
+        #vocab-app .mean { font-size: clamp(18px, 4vw, 24px); font-weight: 700; color: #1e293b; }
+        #vocab-app #ans { width: 100%; margin-top: 14px; padding: 12px 16px; font-size: 18px; border: 2px solid #cbd5e1; border-radius: 14px; background: #f8fafc; }
+        #vocab-app #ans:focus { outline: none; border-color: var(--accent); background: #fff; }
+        #vocab-app .fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; text-align: left; }
+        #vocab-app .goodbox { background: var(--goodbg); color: var(--good); }
+        #vocab-app .badbox { background: var(--badbg); color: var(--bad); }
+        #vocab-app .exp { font-size: 20px; }
+        #vocab-app .diff { font-family: ui-monospace, Consolas, monospace; font-size: 19px; margin-top: 6px; overflow-x: auto; }
+        #vocab-app .diff div { white-space: nowrap; }
+        #vocab-app .diff small { display: inline-block; width: 68px; font: 12px system-ui; color: var(--muted); }
+        #vocab-app .c.ok { color: var(--good); }
+        #vocab-app .c.no { color: var(--bad); text-decoration: underline; }
+        #vocab-app .c.miss { color: var(--muted); }
+        #vocab-app .hintline { margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+        #vocab-app label { display: block; margin: 10px 0; }
+        #vocab-app label select { margin-left: 8px; }
+        #vocab-app .bar-prog { height: 7px; background: #e2e8f0; border-radius: 9px; overflow: hidden; margin: 8px 0 14px; }
+        #vocab-app .bar-prog i { display: block; height: 100%; background: var(--accent); transition: width 0.25s; }
+        #vocab-app .qprompt { text-align: center; margin-bottom: 14px; }
+        #vocab-app .opts { display: grid; gap: 8px; }
+        #vocab-app .opt { display: flex; gap: 10px; align-items: center; text-align: left; padding: 12px; }
+        #vocab-app .opt .key { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--accent2); color: #9a3412; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+        #vocab-app .opt.good { background: var(--goodbg); border-color: var(--good); color: var(--text); }
+        #vocab-app .opt.bad { background: var(--badbg); border-color: var(--bad); color: var(--text); }
+        #vocab-app .opt.dim { opacity: .55; }
+        #vocab-app .opt small { color: var(--muted); }
+        #vocab-app ul.miss { padding-left: 0; list-style: none; text-align: left; }
+        #vocab-app ul.miss li { padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+        #vocab-app .mini { padding: 3px 9px; }
+        #vocab-app .big { font-size: 42px; font-weight: 800; color: var(--accent); }
+        #vocab-app .v-footer { margin-top: 14px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+        #vocab-app kbd { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 5px; font-size: 11px; }
+        #partsBox { display: none; }
+        #vocab-app .pbox { margin-bottom: 12px; }
+        #vocab-app .pinfo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+        #vocab-app .note { color: var(--muted); font-size: 14px; margin: 6px 0; }
+        #vocab-app .stp { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        #vocab-app .stp b { font-size: 24px; min-width: 34px; text-align: center; }
+        #vocab-app .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+        #vocab-app .pgrid button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+        #vocab-app .pgrid small { color: var(--muted); }
+        #vocab-app .rate { padding: 12px 16px; font-weight: 700; }
+        #vocab-app .stage { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid #cbd5e1; background: #120b34; }
+        #cv { display: block; width: 100%; aspect-ratio: 16/9; }
+        @media (max-width: 560px) { #cv { aspect-ratio: 4/3; } }
+        #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 12px; pointer-events: none; color: #fff; text-shadow: 0 1px 3px #000; font-weight: 700; }
+        .hl { font-size: 18px; letter-spacing: 2px; }
+        .dng { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 32%; }
+        .dng small { font-size: 10px; letter-spacing: .12em; }
+        .dng i { display: block; width: 100%; height: 8px; background: rgba(255, 255, 255, .28); border-radius: 9px; overflow: hidden; }
+        .dng b { display: block; height: 100%; width: 0; border-radius: 9px; }
+        .hr { text-align: right; font-size: 15px; line-height: 1.3; }
+        #ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; text-align: center; padding: 10px; }
+        .ovbox { background: rgba(10, 10, 25, .68); color: #fff; padding: 14px 22px; border-radius: 16px; }
+        .ovt { font-size: clamp(26px, 7vw, 46px); font-weight: 900; letter-spacing: .04em; }
+        .ovbox.bad .ovt { color: #fb7185; }
+        .ovbox.good .ovt { color: #fde047; }
+        #chp { margin-top: 12px; }
+        #vocab-app .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 12px 0; }
+        #vocab-app .grid div { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px; font-size: 13px; color: var(--muted); }
+        #vocab-app .grid b { display: block; font-size: 22px; color: var(--text); }
+        @keyframes shk { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+        .shake { animation: shk .4s; }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-[#FF7A00] selection:text-white">
+
+    <!-- GLOBAL TOAST -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border border-slate-700 flex items-start gap-3.5 transition-all">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+            <h4 class="text-sm font-bold text-white" id="toast-title">Xabar</h4>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed" id="toast-desc">Amal muvaffaqiyatli bajarildi.</p>
+        </div>
+        <button onclick="hideToast()" class="text-slate-400 hover:text-white ml-2">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- STICKY NAVBAR -->
+    <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-orange-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- UMU Mektebi Brand Logo -->
+                <a href="#" onclick="switchMainTab('home')" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-[#FF7A00] flex items-center justify-center shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform p-1.5">
+                        <svg viewBox="0 0 100 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 16C36 9 64 9 88 16C88 58 75 84 50 102C25 84 12 58 12 16Z" fill="#FFFFFF"/>
+                            <polygon points="50,15 80,25 50,34 20,25" fill="#FF7A00"/>
+                            <path d="M35 30V36C35 39 42 41 50 41C58 41 65 39 65 36V30L50 35L35 30Z" fill="#FF7A00"/>
+                            <line x1="25" y1="26" x2="25" y2="37" stroke="#FF7A00" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M21 31C26 42 38 45 50 45C62 45 74 42 79 31C79 44 68 52 50 52C32 52 21 44 21 31Z" fill="#FF7A00"/>
+                            <circle cx="37" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                            <circle cx="37" cy="59" r="4" fill="#FF7A00"/>
+                            <circle cx="63" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                            <circle cx="63" cy="59" r="4" fill="#FF7A00"/>
+                            <polygon points="46,56 54,56 50,70" fill="#FF7A00"/>
+                            <path d="M22 56C21 67 24 76 30 82L33 67C28 64 25 60 22 56Z" fill="#FF7A00"/>
+                            <path d="M35 72L33 85L39 89L41 74L35 72Z" fill="#FF7A00"/>
+                            <path d="M78 56C79 67 76 76 70 82L67 67C72 64 75 60 78 56Z" fill="#FF7A00"/>
+                            <path d="M65 72L67 85L61 89L59 74L65 72Z" fill="#FF7A00"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-heading text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+                            UMU <span class="text-[#FF7A00]">MEKTEBI</span>
+                        </span>
+                        <span class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mt-1">
+                            Nukus • Qoraqalpog'iston
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Primary Portal Navigation -->
+                <nav class="hidden lg:flex items-center space-x-2 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/70">
+                    <button onclick="switchMainTab('home')" id="nav-home" class="main-nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#FF7A00] text-white shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span data-i18n="nav_home">Asosiy & Kurslar</span>
+                    </button>
+                    <button onclick="switchMainTab('grammar')" id="nav-grammar" class="main-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-[#FF7A00] transition-all flex items-center gap-1.5">
+                        <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                        <span data-i18n="nav_grammar">Grammatika</span>
+                    </button>
+                    <button onclick="switchMainTab('vocab')" id="nav-vocab" class="main-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-[#FF7A00] transition-all flex items-center gap-1.5">
+                        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                        <span data-i18n="nav_vocab">Lug'at (255 so'z)</span>
+                    </button>
+                    <button onclick="switchMainTab('admin')" id="nav-admin" class="main-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-[#FF7A00] transition-all flex items-center gap-1.5">
+                        <i data-lucide="shield-lock" class="w-4 h-4"></i>
+                        <span data-i18n="nav_admin">Admin Panel</span>
+                    </button>
+                </nav>
+
+                <!-- 4-Language Switcher (O'Z / QQ / RU / EN) + Student/Admin Status -->
+                <div class="hidden md:flex items-center gap-2.5">
+                    <div class="inline-flex items-center bg-orange-50 border border-orange-200 rounded-xl p-1" role="group">
+                        <button type="button" onclick="setSiteLang('uz')" id="s-lang-uz" class="s-lang-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-[#FF7A00] text-white shadow-sm">O'Z</button>
+                        <button type="button" onclick="setSiteLang('qq')" id="s-lang-qq" class="s-lang-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-[#FF7A00]">QQ</button>
+                        <button type="button" onclick="setSiteLang('ru')" id="s-lang-ru" class="s-lang-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-[#FF7A00]">RU</button>
+                        <button type="button" onclick="setSiteLang('en')" id="s-lang-en" class="s-lang-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-[#FF7A00]">EN</button>
+                    </div>
+
+                    <button onclick="openAuthModal()" id="auth-header-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-4 h-4 text-[#FF7A00]"></i>
+                        <span id="auth-btn-label" data-i18n="btn_login">Kirish</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Controls -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <select onchange="setSiteLang(this.value)" id="mobile-lang-select" class="px-2 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-xs font-extrabold text-[#FF7A00]">
+                        <option value="uz">O'Z</option>
+                        <option value="qq">QQ</option>
+                        <option value="ru">RU</option>
+                        <option value="en">EN</option>
+                    </select>
+                    <button id="mobile-menu-btn" type="button" class="p-2 rounded-xl text-slate-700 hover:bg-orange-50">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-orange-100 px-4 pt-2 pb-5 space-y-1.5 shadow-xl">
+            <button onclick="switchMainTab('home'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-800 hover:bg-orange-50" data-i18n="nav_home">🏠 Asosiy & Kurslar</button>
+            <button onclick="switchMainTab('grammar'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-800 hover:bg-orange-50" data-i18n="nav_grammar">📘 Grammatika mavzulari</button>
+            <button onclick="switchMainTab('vocab'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-800 hover:bg-orange-50" data-i18n="nav_vocab">🧠 Lug'at trenajyori</button>
+            <button onclick="switchMainTab('admin'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-slate-800 hover:bg-orange-50" data-i18n="nav_admin">🔐 Admin Panel</button>
+            <button onclick="openAuthModal(); toggleMobileMenu()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm" data-i18n="btn_login">Kirish / Ro'yxatdan o'tish</button>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: HOME, COURSES & BRANCHES                                 -->
+    <!-- =================================================================== -->
+    <div id="page-home" class="portal-section">
+        <!-- Hero -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-[#FFF7ED] via-white to-white pt-10 pb-16 lg:pt-16 lg:pb-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 border border-orange-200 text-[#E66900] text-xs sm:text-sm font-bold mb-5">
+                            <span class="w-2 h-2 rounded-full bg-[#FF7A00] animate-ping"></span>
+                            <span data-i18n="hero_badge">UMU Mektebi O'quvchilari uchun Raqamli Ta'lim Platformasi</span>
+                        </div>
+                        <h1 class="font-heading text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-5">
+                            <span data-i18n="hero_title_1">Lug'at yodlang,</span>
+                            <span class="text-[#FF7A00]" data-i18n="hero_title_2">grammatikani</span>
+                            <span data-i18n="hero_title_3">oson o'rganing!</span>
+                        </h1>
+                        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed" data-i18n="hero_desc">
+                            Nukus shahri va Qoraqalpog'iston filiallarimiz o'quvchilari uchun maxsus yaratilgan interaktiv o'quv portal: 255+ tayyor lug'atlar, o'yinli trenajyorlar va grammatika darslari.
+                        </p>
+
+                        <!-- Quick Learning Launchers -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-10">
+                            <button onclick="switchMainTab('vocab')" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF7A00] hover:bg-[#E66900] text-white font-bold text-base shadow-xl shadow-orange-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+                                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                <span data-i18n="cta_vocab">Lug'at yodlashni boshlash</span>
+                            </button>
+                            <button onclick="switchMainTab('grammar')" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="book-open-check" class="w-5 h-5 text-[#FF7A00]"></i>
+                                <span data-i18n="cta_grammar">Grammatika mavzulari</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-orange-100">
+                            <div>
+                                <div class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">7+</div>
+                                <div class="text-xs sm:text-sm text-slate-500" data-i18n="stat_branches">Nukus & Qanliko'l filiallari</div>
+                            </div>
+                            <div>
+                                <div class="font-heading text-2xl sm:text-3xl font-extrabold text-[#FF7A00]">255+</div>
+                                <div class="text-xs sm:text-sm text-slate-500" data-i18n="stat_words">Interaktiv lug'at bazasi</div>
+                            </div>
+                            <div>
+                                <div class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">IELTS 7.5+</div>
+                                <div class="text-xs sm:text-sm text-slate-500" data-i18n="stat_results">Yuqori natijalar</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Visual Card -->
+                    <div class="lg:col-span-5">
+                        <div class="relative bg-gradient-to-br from-[#FF7A00] to-[#E66900] rounded-[2rem] p-7 text-white shadow-2xl shadow-orange-500/30">
+                            <div class="flex flex-col items-center text-center">
+                                <div class="w-24 h-24 mb-4 animate-float">
+                                    <svg viewBox="0 0 100 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 16C36 9 64 9 88 16C88 58 75 84 50 102C25 84 12 58 12 16Z" fill="#FFFFFF"/>
+                                        <polygon points="50,15 80,25 50,34 20,25" fill="#FF7A00"/>
+                                        <path d="M35 30V36C35 39 42 41 50 41C58 41 65 39 65 36V30L50 35L35 30Z" fill="#FF7A00"/>
+                                        <path d="M21 31C26 42 38 45 50 45C62 45 74 42 79 31C79 44 68 52 50 52C32 52 21 44 21 31Z" fill="#FF7A00"/>
+                                        <circle cx="37" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                                        <circle cx="37" cy="59" r="4" fill="#FF7A00"/>
+                                        <circle cx="63" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                                        <circle cx="63" cy="59" r="4" fill="#FF7A00"/>
+                                        <polygon points="46,56 54,56 50,70" fill="#FF7A00"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-widest mb-2">Sizin imkaniyatlarıńız orayı</span>
+                                <h2 class="font-heading text-2xl font-extrabold mb-2">UMU MEKTEBI</h2>
+                                <p class="text-orange-100 text-sm mb-5">Flashcards, Learn, Typing, Quiz va Chase o'yin rejimlari orqali har kuni yangi so'zlarni mustahkamlang.</p>
+                                <button onclick="openCourseModal('Bepul sinov darsi', 'Asosiy filial (Qumbiz ovul)')" class="w-full py-3 rounded-xl bg-white text-[#E66900] hover:bg-orange-50 font-extrabold text-sm shadow-md transition-all">
+                                    <span data-i18n="btn_trial">Bepul sinov darsiga yozilish →</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses Section -->
+        <section id="kurslar" class="py-16 bg-slate-50 border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="text-xs font-extrabold uppercase text-[#FF7A00] bg-orange-100 px-3.5 py-1.5 rounded-full">Ta'lim dasturlari</span>
+                    <h2 class="font-heading text-3xl font-extrabold text-slate-900 mt-3 mb-3" data-i18n="courses_title">O'quv yo'nalishlarimiz</h2>
+                    <p class="text-slate-600 text-sm sm:text-base">Admin panel orqali yangi kurslarni qo'shish va tahrirlash mumkin.</p>
+                </div>
+                <div id="dynamic-courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- Branches Section -->
+        <section id="filiallar" class="py-16 bg-white border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="text-xs font-extrabold uppercase text-[#FF7A00] bg-orange-100 px-3.5 py-1.5 rounded-full">Filiallarimiz</span>
+                    <h2 class="font-heading text-3xl font-extrabold text-slate-900 mt-3 mb-3" data-i18n="branches_title">Nukus va Qoraqalpog'iston filiallari</h2>
+                    <p class="text-slate-600 text-sm">Ish vaqti: Dushanba – Shanba, 09:00 – 22:00</p>
+                </div>
+                <div id="branches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: GRAMMAR LESSONS & INTERACTIVE TESTS                      -->
+    <!-- =================================================================== -->
+    <div id="page-grammar" class="portal-section hidden py-10 bg-slate-50 min-h-[80vh]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-extrabold uppercase text-[#FF7A00] bg-orange-100 px-3 py-1 rounded-full">UMU Grammar Hub</span>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" data-i18n="grammar_header">Ingliz tili Grammatika Mavzulari</h1>
+                    <p class="text-sm text-slate-600 mt-1" data-i18n="grammar_sub">Har bir mavzu qoidasi, formulasi, misollari va bilimingizni tekshirish uchun interaktiv mini-test.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="grammar-search" oninput="renderGrammarTopics()" placeholder="Mavzu qidirish (masalan: Passive, Past)..." class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-[#FF7A00] outline-none w-full sm:w-64">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Topic List -->
+                <div class="lg:col-span-4 space-y-2.5" id="grammar-topic-list"></div>
+
+                <!-- Right Active Lesson & Quiz -->
+                <div class="lg:col-span-8" id="grammar-lesson-view"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: VOCABULARY TRAINER (INTEGRATED 255-WORD SYSTEM)          -->
+    <!-- =================================================================== -->
+    <div id="page-vocab" class="portal-section hidden py-8 bg-[#FFF7ED]/60 min-h-[85vh]">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div id="vocab-app">
+                <div class="v-wrap">
+                    <div class="v-header">
+                        <h2>📚 UMU Vocab Trainer</h2>
+                        <div id="stats"></div>
+                    </div>
+                    <nav class="tabs">
+                        <button data-act="mode" data-m="flash">🃏 Flashcards</button>
+                        <button data-act="mode" data-m="learn">🎯 Learn</button>
+                        <button data-act="mode" data-m="type">⌨️ Typing</button>
+                        <button data-act="mode" data-m="quiz">📝 Quiz</button>
+                        <button data-act="mode" data-m="chase">🏃 Chase Game</button>
+                    </nav>
+                    <section class="bar">
+                        <select id="filter" aria-label="Category filter"></select>
+                        <button data-act="shuffle">🔀 Shuffle</button>
+                        <select id="accent" aria-label="Accent">
+                            <option value="en-US">US English (en-US)</option>
+                            <option value="en-GB">UK English (en-GB)</option>
+                        </select>
+                        <button id="partsBtn" data-act="parts" aria-pressed="false">✂️ Qismlarga bo'lish</button>
+                        <select id="voice" aria-label="Voice"></select>
+                        <button id="slow" data-act="slow" aria-pressed="false">🐢 0.75x Slow</button>
+                        <button class="primary" data-act="listen">🔊 Listen (R)</button>
+                    </section>
+                    <div id="partsBox"></div>
+                    <main id="view"></main>
+                    <div class="v-footer">
+                        <span><kbd>R</kbd> listen · <kbd>Space</kbd> flip · <kbd>←</kbd><kbd>→</kbd> navigate · <kbd>Enter</kbd> submit · <kbd>1</kbd>–<kbd>4</kbd> quiz/rate</span>
+                        <button id="resetBtn" data-act="reset">Reset progress</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: ADMIN CMS PANEL (POSTGRESQL API READY)                   -->
+    <!-- =================================================================== -->
+    <div id="page-admin" class="portal-section hidden py-10 bg-slate-900 text-white min-h-[85vh]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="admin-locked-box" class="max-w-md mx-auto bg-slate-800 border border-slate-700 rounded-3xl p-8 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-[#FF7A00]/20 text-[#FF7A00] flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h2 class="font-heading text-2xl font-extrabold mb-2">Admin Boshqaruv Paneli</h2>
+                <p class="text-sm text-slate-400 mb-6">
+                    Ushbu bo'lim faqat <b>ADMIN</b> huquqiga ega foydalanuvchi uchun ochiq. Real serverda bu kirish Backend (FastAPI / Node.js) + PostgreSQL + HttpOnly JWT Cookie orqali tekshiriladi.
+                </p>
+                <form onsubmit="handleAdminUnlock(event)" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Admin Login / Email</label>
+                        <input type="text" id="admin-login-input" value="admin@umumektebi.uz" required class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm outline-none focus:border-[#FF7A00]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Demo Parol (Sinov uchun: UMU2026)</label>
+                        <input type="password" id="admin-pass-input" placeholder="UMU2026" required class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm outline-none focus:border-[#FF7A00]">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-[#FF7A00] hover:bg-[#E66900] text-white font-bold text-sm">
+                        Admin sifatida kirish
+                    </button>
+                </form>
+            </div>
+
+            <div id="admin-dashboard-box" class="hidden space-y-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">ROLE: SUPER_ADMIN • PostgreSQL Sync Ready</span>
+                        <h1 class="font-heading text-2xl sm:text-3xl font-extrabold mt-2">UMU Mektebi — Kontent Boshqaruvi (CMS)</h1>
+                    </div>
+                    <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-600/20 text-rose-400 border border-rose-500/30 hover:bg-rose-600 hover:text-white text-sm font-bold">
+                        Chiqish (Logout)
+                    </button>
+                </div>
+
+                <!-- Security Notice Banner -->
+                <div class="bg-slate-800/80 border border-amber-500/30 rounded-2xl p-4 text-xs sm:text-sm text-slate-300 flex items-start gap-3">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                    <div>
+                        <b class="text-white">Kiberxavfsizlik eslatmasi:</b> Frontend kodida hech qanday PostgreSQL paroli yoki API kaliti saqlanmaydi. Serverga joylaganingizdan so'ng quyidagi formalar <code class="text-[#FF7A00]">POST /api/v1/admin/words</code> va <code class="text-[#FF7A00]">POST /api/v1/admin/grammar</code> himoyalangan endpointlariga so'rov yuboradi.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Add New Vocabulary Word -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6">
+                        <h3 class="font-heading text-lg font-bold text-[#FF7A00] mb-4">+ Yangi Lug'at So'zi Qo'shish</h3>
+                        <form onsubmit="adminAddWord(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Bo'lim (Category)</label>
+                                <select id="adm-word-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Inglizcha so'z / ibora (EN) *</label>
+                                <input type="text" id="adm-word-en" required placeholder="Masalan: Cybersecurity" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">O'zbekcha tarjimasi (UZ) *</label>
+                                    <input type="text" id="adm-word-uz" required placeholder="Kiberxavfsizlik" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Ruscha tarjimasi (RU) *</label>
+                                    <input type="text" id="adm-word-ru" required placeholder="Кибербезопасность" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-[#FF7A00] hover:bg-[#E66900] text-white font-bold text-sm">
+                                Lug'at bazasiga saqlash
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Add New Grammar Topic -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6">
+                        <h3 class="font-heading text-lg font-bold text-[#FF7A00] mb-4">+ Yangi Grammatika Mavzusi Qo'shish</h3>
+                        <form onsubmit="adminAddGrammar(event)" class="space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Mavzu nomi *</label>
+                                    <input type="text" id="adm-gr-title" required placeholder="Future Simple (will)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Daraja (Level)</label>
+                                    <select id="adm-gr-level" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                                        <option value="Beginner (A1)">Beginner (A1)</option>
+                                        <option value="Elementary (A2)">Elementary (A2)</option>
+                                        <option value="Intermediate (B1)">Intermediate (B1)</option>
+                                        <option value="Upper-Intermediate (B2)">Upper-Intermediate (B2)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Formula *</label>
+                                <input type="text" id="adm-gr-formula" required placeholder="Subject + will + V1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Tushuntirish va misollar *</label>
+                                <textarea id="adm-gr-desc" rows="2" required placeholder="Kelasi zamonda kutilmagan qarorlar uchun ishlatiladi. Masalan: I will help you." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-[#FF7A00] hover:bg-[#E66900] text-white font-bold text-sm">
+                                Grammatika mavzusini joylash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Export JSON Backup for PostgreSQL Seeding -->
+                <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-base">Ma'lumotlarni JSON formatida yuklab olish (PostgreSQL Import uchun)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Admin qo'shgan barcha so'zlar va grammatika mavzularini PostgreSQL bazasiga import qilish uchun eksport qiling.</p>
+                    </div>
+                    <button onclick="exportPortalData()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shrink-0">
+                        📥 JSON Eksport
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <p>&copy; 2026 UMU Mektebi — Nukus, Qoraqalpog'iston Respublikasi. Barcha huquqlar himoyalangan.</p>
+            <p>Asosiy filial: Nukus sh., Qumbiz ovul MFY, Pirjan Seytov 75A • +998 (91) 307-49-64</p>
+        </div>
+    </footer>
+
+    <!-- COURSE REGISTRATION MODAL -->
+    <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-orange-100 relative animate-modal text-slate-800">
+            <button onclick="closeCourseModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-heading text-xl font-extrabold mb-1">Kursga yozilish</h3>
+            <p class="text-xs text-slate-500 mb-5">UMU Mektebi • Bepul sinov darsi</p>
+            <form onsubmit="submitCourseApp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ism-familiyangiz *</label>
+                    <input type="text" id="reg-name" required placeholder="Ismingiz" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#FF7A00]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefon raqamingiz *</label>
+                    <input type="tel" id="reg-phone" required placeholder="+998 (91) 307-49-64" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#FF7A00]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kurs</label>
+                    <input type="text" id="reg-course" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Filial</label>
+                    <select id="reg-branch" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option>Asosiy filial (Qumbiz ovul, P. Seytov 75A)</option>
+                        <option>22-kichik tuman filiali</option>
+                        <option>23-kichik tuman "Progress" filiali</option>
+                        <option>26-kichik tuman filiali</option>
+                        <option>QMU Litsey filiali</option>
+                        <option>Bilimlilar shoh ko'chasi, 6 (2-filial)</option>
+                        <option>Qanliko'l tumani filiali</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#FF7A00] hover:bg-[#E66900] text-white font-extrabold text-sm">Arizani yuborish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STUDENT LOGIN / REGISTER MODAL -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-orange-100 relative animate-modal text-slate-800">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-heading text-xl font-extrabold mb-1">O'quvchi Kabineti</h3>
+            <p class="text-xs text-slate-500 mb-5">Natijalaringizni saqlash uchun tizimga kiring</p>
+            <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ism-familiya *</label>
+                    <input type="text" id="stu-name" required placeholder="Masalan: Renat Nazarbekov" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#FF7A00]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefon yoki Email *</label>
+                    <input type="text" id="stu-contact" required placeholder="+998 90 123 45 67" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#FF7A00]">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Kabinetga kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    // =========================================================================
+    // 1. MULTI-LANGUAGE DICTIONARY (O'Z, QQ, RU, EN)
+    // =========================================================================
+    const I18N = {
+        uz: {
+            nav_home: "Asosiy & Kurslar",
+            nav_grammar: "Grammatika",
+            nav_vocab: "Lug'at (255 so'z)",
+            nav_admin: "Admin Panel",
+            btn_login: "Kirish",
+            hero_badge: "UMU Mektebi O'quvchilari uchun Raqamli Ta'lim Platformasi",
+            hero_title_1: "Lug'at yodlang,",
+            hero_title_2: "grammatikani",
+            hero_title_3: "oson o'rganing!",
+            hero_desc: "Nukus shahri va Qoraqalpog'iston filiallarimiz o'quvchilari uchun maxsus yaratilgan interaktiv o'quv portal: 255+ tayyor lug'atlar, o'yinli trenajyorlar va grammatika darslari.",
+            cta_vocab: "Lug'at yodlashni boshlash",
+            cta_grammar: "Grammatika mavzulari",
+            stat_branches: "Nukus & Qanliko'l filiallari",
+            stat_words: "Interaktiv lug'at bazasi",
+            stat_results: "Yuqori natijalar",
+            btn_trial: "Bepul sinov darsiga yozilish →",
+            courses_title: "O'quv yo'nalishlarimiz",
+            branches_title: "Nukus va Qoraqalpog'iston filiallari",
+            grammar_header: "Ingliz tili Grammatika Mavzulari",
+            grammar_sub: "Har bir mavzu qoidasi, formulasi, misollari va bilimingizni tekshirish uchun interaktiv mini-test."
+        },
+        qq: {
+            nav_home: "Bas bet & Kurslar",
+            nav_grammar: "Grammatika",
+            nav_vocab: "Sózlik (255 sóz)",
+            nav_admin: "Admin Panel",
+            btn_login: "Kiriw",
+            hero_badge: "UMU Mektebi Oqıwshıları ushın Sanlı Bilimlendiriw Platforması",
+            hero_title_1: "Sózlik yadlań,",
+            hero_title_2: "grammatikanı",
+            hero_title_3: "ańsat úyreniń!",
+            hero_desc: "Nókis qalası hám Qaraqalpaqstan filiallarımız oqıwshıları ushın arnawlı jaratılǵan interaktiv portal: 255+ tayar sózlikler, oyınlı trenajyorlar hám grammatika sabaqları.",
+            cta_vocab: "Sózlik yadlawdı baslaw",
+            cta_grammar: "Grammatika temaları",
+            stat_branches: "Nókis & Qanlıkól filialları",
+            stat_words: "Interaktiv sózlik bazası",
+            stat_results: "Joqarı nátiyjeler",
+            btn_trial: "Biypul sınaq sabaǵına jazılıw →",
+            courses_title: "Oqıw baǵdarlarımız",
+            branches_title: "Nókis hám Qaraqalpaqstan filialları",
+            grammar_header: "Inglis tili Grammatika Temaları",
+            grammar_sub: "Hár bir tema qaǵıydası, formulası, mısalları hám bilimińizdi tekseriw ushın interaktiv mini-test."
+        },
+        ru: {
+            nav_home: "Главная и Курсы",
+            nav_grammar: "Грамматика",
+            nav_vocab: "Словарь (255 слов)",
+            nav_admin: "Админ Панель",
+            btn_login: "Войти",
+            hero_badge: "Цифровая образовательная платформа для учеников UMU Mektebi",
+            hero_title_1: "Учите слова,",
+            hero_title_2: "грамматику",
+            hero_title_3: "легко и эффективно!",
+            hero_desc: "Интерактивный портал для студентов филиалов в Нукусе и Каракалпакстане: 255+ готовых слов, игровые тренажёры и уроки грамматики.",
+            cta_vocab: "Начать учить слова",
+            cta_grammar: "Темы по грамматике",
+            stat_branches: "Филиалов в Нукусе и районах",
+            stat_words: "Интерактивная база слов",
+            stat_results: "Высокие результаты",
+            btn_trial: "Записаться на пробный урок →",
+            courses_title: "Наши учебные направления",
+            branches_title: "Филиалы в Нукусе и Каракалпакстане",
+            grammar_header: "Темы по грамматике английского языка",
+            grammar_sub: "Правила, формулы, примеры и интерактивный мини-тест для закрепления каждой темы."
+        },
+        en: {
+            nav_home: "Home & Courses",
+            nav_grammar: "Grammar",
+            nav_vocab: "Vocabulary (255)",
+            nav_admin: "Admin Panel",
+            btn_login: "Sign In",
+            hero_badge: "Digital Learning Platform for UMU Mektebi Students",
+            hero_title_1: "Memorize words,",
+            hero_title_2: "master grammar",
+            hero_title_3: "with ease!",
+            hero_desc: "Interactive learning portal built for UMU Mektebi students in Nukus and Karakalpakstan: 255+ vocabulary items, gamified trainers, and structured grammar lessons.",
+            cta_vocab: "Start Vocabulary Trainer",
+            cta_grammar: "Explore Grammar Topics",
+            stat_branches: "Branches in Nukus & Districts",
+            stat_words: "Interactive Vocabulary Bank",
+            stat_results: "Proven Exam Scores",
+            btn_trial: "Book a Free Trial Lesson →",
+            courses_title: "Our Academic Programs",
+            branches_title: "Branches in Nukus & Karakalpakstan",
+            grammar_header: "English Grammar Topics",
+            grammar_sub: "Clear rules, formulas, real examples, and interactive mini-quizzes for every grammar topic."
+        }
+    };
+
+    let siteLang = 'uz';
+    function setSiteLang(lang) {
+        siteLang = lang;
+        document.querySelectorAll('.s-lang-btn').forEach(b => {
+            b.className = 's-lang-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-[#FF7A00]';
+        });
+        const activeBtn = document.getElementById('s-lang-' + lang);
+        if (activeBtn) activeBtn.className = 's-lang-btn px-2 py-1 rounded-lg text-xs font-extrabold bg-[#FF7A00] text-white shadow-sm';
+        const mobSel = document.getElementById('mobile-lang-select');
+        if (mobSel) mobSel.value = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+    }
+
+    // =========================================================================
+    // 2. PORTAL SECTION ROUTING
+    // =========================================================================
+    let currentMainTab = 'home';
+    function switchMainTab(tab) {
+        currentMainTab = tab;
+        document.querySelectorAll('.portal-section').forEach(sec => sec.classList.add('hidden'));
+        const target = document.getElementById('page-' + tab);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.main-nav-btn').forEach(btn => {
+            btn.className = 'main-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-[#FF7A00] transition-all flex items-center gap-1.5';
+        });
+        const activeNav = document.getElementById('nav-' + tab);
+        if (activeNav) {
+            activeNav.className = 'main-nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#FF7A00] text-white shadow-sm transition-all flex items-center gap-1.5';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+    document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+    // =========================================================================
+    // 3. COURSES & BRANCHES DATA (EDITABLE BY ADMIN)
+    // =========================================================================
+    const DEFAULT_COURSES = [
+        { title: "Ingliz tili (General English)", badge: "Xorijiy tillar", level: "Beginner – Advanced", duration: "6–9 oy", desc: "Noldan boshlab ravon so'zlashish (Speaking), grammatika, tinglab tushunish (Listening) va lug'at boyligini oshirish dasturi." },
+        { title: "IELTS & CEFR Intensive", badge: "Imtihonlar", level: "B2 / C1 • IELTS 7.5+", duration: "3–6 oy", desc: "Xalqaro IELTS (7.0–8.5) va milliy CEFR (B2/C1) sertifikatlarini qo'lga kiritish uchun maxsus intensiv tayyorgarlik." },
+        { title: "Rus tili (Amaliy muloqot)", badge: "Xorijiy tillar", level: "So'zlashuv & Grammatika", duration: "4–6 oy", desc: "Rus tilida erkin fikrlash, to'g'ri talaffuz va grammatik qoidalarni oson uslubda o'zlashtirish." },
+        { title: "Matematika va Mantiq", badge: "Abituriyentlar", level: "Prezident maktablari & OTM", duration: "6–9 oy", desc: "Prezident maktablari hamda OTM kirish imtihonlariga chuqurlashtirilgan tayyorlov va mantiqiy fikrlash darslari." },
+        { title: "Koreys va Nemis tillari", badge: "Imtihonlar", level: "TOPIK / Goethe", duration: "6–8 oy", desc: "Janubiy Koreya va Germaniyada o'qish va ishlash istagida bo'lganlar uchun maxsus tayyorlov kurslari." },
+        { title: "Kids English (Bolalar uchun)", badge: "Xorijiy tillar", level: "7–13 yosh", duration: "6 oy", desc: "Maktab o'quvchilari uchun interaktiv o'yinlar va vizual materiallar orqali ingliz tilini tabiiy o'rgatish." }
+    ];
+
+    const BRANCHES = [
+        { tag: "Asosiy filial", name: "Qumbiz ovul bosh binosi", addr: "Nukus sh., Qumbiz ovul MFY, Pirjan Seytov ko'chasi, 75A", phone: "+998 (91) 307-49-64", primary: true },
+        { tag: "22-kichik tuman", name: "22-kichik tuman filiali", addr: "Nukus sh., 22-kichik tuman, I. Yusupov nomidagi maktab yonida", phone: "+998 (90) 706-33-66", primary: false },
+        { tag: "23-kichik tuman", name: "23-kichik tuman \"Progress\" filiali", addr: "Nukus sh., 23-kichik tuman, \"Progress\" o'quv binosi", phone: "+998 (90) 702-33-66", primary: false },
+        { tag: "26-kichik tuman", name: "26-kichik tuman filiali", addr: "Nukus sh., 26-kichik tuman hududi", phone: "+998 (90) 708-33-66", primary: false },
+        { tag: "Talabalar hududi", name: "QMU Litsey filiali", addr: "Nukus sh., Qoraqalpoq davlat universiteti akademik litseyi yonida", phone: "+998 (90) 705-33-66", primary: false },
+        { tag: "2-filial (Markaz)", name: "Bilimlilar shoh ko'chasi filiali", addr: "Nukus sh., Bilimlilar shoh ko'chasi, 6-uy (2-filial)", phone: "+998 (91) 307-49-64", primary: false },
+        { tag: "Tuman filiali", name: "Qanliko'l tumani filiali", addr: "Qoraqalpog'iston Resp., Qanliko'l tumani markazi", phone: "+998 (91) 307-49-64", primary: false }
+    ];
+
+    function renderCoursesAndBranches() {
+        const cGrid = document.getElementById('dynamic-courses-grid');
+        cGrid.innerHTML = DEFAULT_COURSES.map(c => `
+            <div class="bg-[#FFF7ED]/70 hover:bg-white rounded-3xl border border-orange-200 hover:border-[#FF7A00] p-6 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-[#FF7A00]/10 text-[#E66900] text-xs font-extrabold">${c.badge}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-orange-100 text-slate-600 text-xs font-semibold">${c.level}</span>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold text-slate-900 mb-2">${c.title}</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-5">${c.desc}</p>
+                </div>
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 py-3 border-t border-orange-200/70 mb-3">⏱ Davomiyligi: ${c.duration} • Haftasiga 3 kun</div>
+                    <button onclick="openCourseModal('${c.title.replace(/'/g, "\\'")}')" class="w-full py-3 rounded-xl bg-white hover:bg-[#FF7A00] text-slate-900 hover:text-white border border-orange-300 hover:border-[#FF7A00] font-bold text-sm transition-colors">
+                        Ro'yxatdan o'tish →
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        const bGrid = document.getElementById('branches-grid');
+        bGrid.innerHTML = BRANCHES.map(b => `
+            <div class="${b.primary ? 'bg-[#FFF7ED] border-2 border-[#FF7A00]' : 'bg-slate-50 border border-slate-200'} rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-lg ${b.primary ? 'bg-[#FF7A00] text-white' : 'bg-slate-200 text-slate-800'} text-xs font-extrabold">${b.tag}</span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg">09:00 – 22:00</span>
+                    </div>
+                    <h3 class="font-heading text-lg font-extrabold text-slate-900 mb-2">${b.name}</h3>
+                    <p class="text-sm text-slate-600 mb-3">📍 ${b.addr}</p>
+                    <a href="tel:${b.phone.replace(/[^+\d]/g, '')}" class="inline-block text-sm font-extrabold text-slate-900 hover:text-[#FF7A00] mb-4">📞 ${b.phone}</a>
+                </div>
+                <button onclick="openCourseModal('Bepul sinov darsi', '${b.name.replace(/'/g, "\\'")}')" class="w-full py-2.5 rounded-xl ${b.primary ? 'bg-[#FF7A00] text-white' : 'bg-white border border-slate-300 hover:bg-[#FF7A00] hover:text-white'} font-bold text-sm transition-colors">
+                    Ushbu filialga yozilish
+                </button>
+            </div>
+        `).join('');
+    }
+
+    // =========================================================================
+    // 4. GRAMMAR LESSONS & INTERACTIVE MINI-QUIZZES
+    // =========================================================================
+    let GRAMMAR_TOPICS = JSON.parse(localStorage.getItem('umu_grammar_v1') || 'null') || [
+        {
+            id: 1,
+            title: "Present Simple vs Present Continuous",
+            level: "Beginner (A1)",
+            formula: "Simple: S + V1(s/es)  |  Continuous: S + am/is/are + V-ing",
+            explanation: "Present Simple doimiy takrorlanadigan ish-harakatlar va odatlar uchun ishlatiladi (every day, usually, always). Present Continuous esa ayni hozirgi nutq momentida sodir bo'layotgan harakatlar uchun qo'llaniladi (now, at the moment).",
+            examples: [
+                "I study at UMU Mektebi every Monday. (Doimiy odat)",
+                "She is memorizing new English words right now. (Ayni hozir)"
+            ],
+            quiz: [
+                { q: "Listen! Someone ___ at the door.", opts: ["knocks", "is knocking", "knocked", "knock"], ans: 1 },
+                { q: "My brother usually ___ to Nukus by bus.", opts: ["go", "is going", "goes", "going"], ans: 2 }
+            ]
+        },
+        {
+            id: 2,
+            title: "Past Simple & Irregular Verbs (V1 → V2)",
+            level: "Elementary (A2)",
+            formula: "Darak: S + V2 (-ed)  |  Inkor: S + didn't + V1  |  So'roq: Did + S + V1?",
+            explanation: "O'tgan zamonda aniq bir vaqtda tugallangan ish-harakatlarni ifodalaydi (yesterday, last night, 2 days ago). Noto'g'ri fe'llar (Irregular verbs: go→went, write→wrote, buy→bought) ikkinchi shaklda yodlanadi.",
+            examples: [
+                "We wrote a grammar test yesterday. (write → wrote)",
+                "Did you finish your vocabulary homework last night?"
+            ],
+            quiz: [
+                { q: "Yesterday I ___ a very interesting book in the library.", opts: ["find", "founded", "found", "finding"], ans: 2 },
+                { q: "They ___ go to school last Sunday.", opts: ["didn't", "don't", "weren't", "not"], ans: 0 }
+            ]
+        },
+        {
+            id: 3,
+            title: "Present Perfect (have / has + V3)",
+            level: "Intermediate (B1)",
+            formula: "S + have / has + V3 (Past Participle)",
+            explanation: "O'tgan zamonda sodir bo'lgan, lekin natijasi hozirgi vaqt bilan bog'liq bo'lgan yoki hayotiy tajribani bildiradigan harakatlar uchun ishlatiladi (already, just, yet, ever, never, since, for).",
+            examples: [
+                "I have already learned 100 words on UMU platform!",
+                "She has lived in Nukus since 2020."
+            ],
+            quiz: [
+                { q: "Have you ___ been to Samarkand?", opts: ["ever", "yesterday", "ago", "now"], ans: 0 },
+                { q: "He ___ just finished his IELTS mock exam.", opts: ["have", "has", "is", "did"], ans: 1 }
+            ]
+        },
+        {
+            id: 4,
+            title: "Passive Voice (Majhul nisbat)",
+            level: "Intermediate (B1)",
+            formula: "Object + to be (am/is/are/was/were) + V3",
+            explanation: "Ish-harakatni kim bajarganidan ko'ra, harakatning o'zi yoki uning obyekti muhimroq bo'lganda Passive Voice ishlatiladi.",
+            examples: [
+                "English is spoken all over the world. (Present Passive)",
+                "This platform was created for UMU Mektebi students. (Past Passive)"
+            ],
+            quiz: [
+                { q: "Many new schools ___ built in Karakalpakstan last year.", opts: ["was", "were", "are", "is"], ans: 1 },
+                { q: "The homework must ___ done before the lesson.", opts: ["be", "is", "was", "been"], ans: 0 }
+            ]
+        },
+        {
+            id: 5,
+            title: "Modal Verbs (can, must, should, have to)",
+            level: "Elementary – B1",
+            formula: "S + Modal Verb + V1 (infinitive without 'to')",
+            explanation: "Modal fe'llar qobiliyat (can), majburiyat (must / have to) va maslahat (should) ma'nolarini bildiradi. Ulardan keyin fe'l har doim boshlang'ich (V1) shaklda keladi.",
+            examples: [
+                "You should review difficult words every day. (Maslahat)",
+                "Students must enter their password to log in. (Qat'iy qoida)"
+            ],
+            quiz: [
+                { q: "You look tired. You ___ take a break.", opts: ["should", "mustn't", "can't", "have"], ans: 0 },
+                { q: "She ___ speak three languages: Karakalpak, Uzbek, and English.", opts: ["can", "cans", "is can", "to can"], ans: 0 }
+            ]
+        }
+    ];
+
+    let activeGrammarId = GRAMMAR_TOPICS[0].id;
+    let grammarAnswers = {};
+
+    function renderGrammarTopics() {
+        const q = (document.getElementById('grammar-search')?.value || '').toLowerCase().trim();
+        const filtered = GRAMMAR_TOPICS.filter(t => t.title.toLowerCase().includes(q) || t.explanation.toLowerCase().includes(q));
+        const listEl = document.getElementById('grammar-topic-list');
+
+        listEl.innerHTML = filtered.map(t => {
+            const active = t.id === activeGrammarId;
+            return `<button onclick="selectGrammarTopic(${t.id})" class="w-full text-left p-4 rounded-2xl border transition-all ${active ? 'bg-[#FF7A00] text-white border-[#FF7A00] shadow-lg shadow-orange-500/20' : 'bg-white text-slate-800 border-slate-200 hover:border-[#FF7A00]'}">
+                <div class="text-[11px] font-bold uppercase tracking-wider ${active ? 'text-orange-100' : 'text-[#FF7A00]'}">${t.level}</div>
+                <div class="font-heading font-bold text-base mt-0.5">${t.title}</div>
+            </button>`;
+        }).join('') || '<div class="p-4 bg-white rounded-2xl text-sm text-slate-500">Mavzu topilmadi.</div>';
+
+        const topic = GRAMMAR_TOPICS.find(t => t.id === activeGrammarId) || filtered[0];
+        const viewEl = document.getElementById('grammar-lesson-view');
+        if (!topic) { viewEl.innerHTML = ''; return; }
+
+        const quizHtml = (topic.quiz && topic.quiz.length) ? `
+            <div class="mt-8 pt-6 border-t border-slate-200">
+                <h3 class="font-heading text-lg font-extrabold text-slate-900 mb-4">✍️ Mavzuni mustahkamlash testi</h3>
+                <div class="space-y-5">
+                    ${topic.quiz.map((item, qi) => {
+                        const key = `${topic.id}_${qi}`;
+                        const picked = grammarAnswers[key];
+                        return `<div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <div class="font-bold text-sm text-slate-900 mb-3">${qi + 1}. ${item.q}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${item.opts.map((opt, oi) => {
+                                    let cls = 'bg-white border-slate-300 hover:border-[#FF7A00] text-slate-800';
+                                    if (picked !== undefined) {
+                                        if (oi === item.ans) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                                        else if (oi === picked) cls = 'bg-rose-100 border-rose-500 text-rose-900';
+                                    }
+                                    return `<button onclick="answerGrammarQuiz(${topic.id}, ${qi}, ${oi})" class="px-3.5 py-2.5 rounded-xl border text-left text-sm transition-all ${cls}">${opt}</button>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>
+        ` : '';
+
+        viewEl.innerHTML = `
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-[#E66900] text-xs font-extrabold">${topic.level}</span>
+                <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3 mb-4">${topic.title}</h2>
+                <div class="bg-slate-900 text-amber-300 font-mono text-xs sm:text-sm px-4 py-3.5 rounded-2xl mb-5 overflow-x-auto">
+                    📐 Formula: ${topic.formula}
+                </div>
+                <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-5">${topic.explanation}</p>
+                <div class="bg-[#FFF7ED] border border-orange-200 rounded-2xl p-4">
+                    <div class="text-xs font-extrabold uppercase text-[#E66900] mb-2">Misollar (Examples):</div>
+                    <ul class="space-y-1.5 text-sm text-slate-800 list-disc pl-5">
+                        ${topic.examples.map(ex => `<li>${ex}</li>`).join('')}
+                    </ul>
+                </div>
+                ${quizHtml}
+            </div>
+        `;
+    }
+
+    function selectGrammarTopic(id) {
+        activeGrammarId = id;
+        renderGrammarTopics();
+    }
+
+    function answerGrammarQuiz(topicId, qIdx, optIdx) {
+        grammarAnswers[`${topicId}_${qIdx}`] = optIdx;
+        renderGrammarTopics();
+    }
+
+    // =========================================================================
+    // 5. MODALS & ADMIN PANEL LOGIC
+    // =========================================================================
+    function openCourseModal(courseName, branchName) {
+        document.getElementById('reg-course').value = courseName || 'Umumiy kurs';
+        if (branchName) {
+            const sel = document.getElementById('reg-branch');
+            for (let opt of sel.options) {
+                if (opt.text.includes(branchName.split('(')[0].trim())) { sel.value = opt.value; break; }
+            }
+        }
+        const m = document.getElementById('course-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeCourseModal() {
+        const m = document.getElementById('course-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function submitCourseApp(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value;
+        const course = document.getElementById('reg-course').value;
+        closeCourseModal();
+        showGlobalToast(`Rahmat, ${name}!`, `${course} bo'yicha arizangiz qabul qilindi.`);
+    }
+
+    function openAuthModal() {
+        const m = document.getElementById('auth-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuthModal() {
+        const m = document.getElementById('auth-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function handleStudentLogin(e) {
+        e.preventDefault();
+        const name = document.getElementById('stu-name').value;
+        localStorage.setItem('umu_student_name', name);
+        document.getElementById('auth-btn-label').textContent = name.split(' ')[0];
+        closeAuthModal();
+        showGlobalToast("Xush kelibsiz!", `${name}, o'quvchi kabinetiga muvaffaqiyatli kirdingiz.`);
+    }
+
+    let isAdminLoggedIn = sessionStorage.getItem('umu_admin_demo') === '1';
+    function syncAdminUI() {
+        document.getElementById('admin-locked-box').classList.toggle('hidden', isAdminLoggedIn);
+        document.getElementById('admin-dashboard-box').classList.toggle('hidden', !isAdminLoggedIn);
+    }
+    function handleAdminUnlock(e) {
+        e.preventDefault();
+        const pass = document.getElementById('admin-pass-input').value;
+        if (pass === 'UMU2026') {
+            isAdminLoggedIn = true;
+            sessionStorage.setItem('umu_admin_demo', '1');
+            syncAdminUI();
+            showGlobalToast("Admin ruxsati berildi", "Kontentni tahrirlash va yangi ma'lumot qo'shish faollashtirildi.");
+        } else {
+            showGlobalToast("Xato parol!", "Demo rejim uchun parol: UMU2026");
+        }
+    }
+    function logoutAdmin() {
+        isAdminLoggedIn = false;
+        sessionStorage.removeItem('umu_admin_demo');
+        syncAdminUI();
+    }
+
+    function adminAddGrammar(e) {
+        e.preventDefault();
+        const newTopic = {
+            id: Date.now(),
+            title: document.getElementById('adm-gr-title').value,
+            level: document.getElementById('adm-gr-level').value,
+            formula: document.getElementById('adm-gr-formula').value,
+            explanation: document.getElementById('adm-gr-desc').value,
+            examples: ["Admin tomonidan qo'shilgan misol."],
+            quiz: []
+        };
+        GRAMMAR_TOPICS.unshift(newTopic);
+        localStorage.setItem('umu_grammar_v1', JSON.stringify(GRAMMAR_TOPICS));
+        activeGrammarId = newTopic.id;
+        renderGrammarTopics();
+        e.target.reset();
+        showGlobalToast("Mavzu qo'shildi!", `"${newTopic.title}" Grammatika bo'limiga joylandi.`);
+    }
+
+    let toastTmr;
+    function showGlobalToast(title, desc) {
+        const t = document.getElementById('toast-notification');
+        document.getElementById('toast-title').textContent = title;
+        document.getElementById('toast-desc').textContent = desc;
+        t.classList.remove('hidden');
+        clearTimeout(toastTmr);
+        toastTmr = setTimeout(hideToast, 4500);
+    }
+    function hideToast() {
+        document.getElementById('toast-notification').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. VOCABULARY TRAINER ENGINE (ALL 255 WORDS + 5 MODES + CHASE GAME)
+    // =========================================================================
+    (()=>{
+    const SECTIONS=[
+    {label:"7 · General & Food and drink",rows:[
+    ["all right","всё хорошо","hammasi yaxshi"],
+    ["I suppose","Я полагаю","menimcha / faraz qilaman"],
+    ["a type of","вид","bir turi"],
+    ["during","в течении","davomida"],
+    ["fried","жареный","qovurilgan"],
+    ["include","содержать / включать в себя","o'z ichiga olmoq"],
+    ["not many","не очень много","ko'p emas"],
+    ["skip","прыжок / пропустить","o'tkazib yubormoq / sakramoq"],
+    ["traditional","традиционный","an'anaviy"],
+    ["Baked beans","запеченные бобы","pechkada pishirilgan loviya"],
+    ["Baked potato","запеченная картофель","pechkada pishirilgan kartoshka"],
+    ["Butter","сливочное масло","sariyog'"],
+    ["Cereal","хлопья","donli bo'tqa / xlopya"],
+    ["Doughnut","пончик","ponchik / bo'g'irsoq"],
+    ["Jam","варенье","murabbo"],
+    ["Milkshake","коктейль","sutli kokteyl"],
+    ["Noodles","лапша","lag'mon / lapsha"],
+    ["Omelette","омлет","omlet"],
+    ["Pancakes","блинчики","quymoq / blinchik"],
+    ["Syrup","сироп","sirop"],
+    ["Toast","поджаренный ломтик хлеба","qovurilgan non bo'lagi / tost"],
+    ["Waffles","вафли","vafli"],
+    ["Chat on the Net","общаться в интернете","internetda suhbatlashmoq"],
+    ["Check email","проверять электронную почту","elektron pochtani tekshirmoq"]]},
+    {label:"Communication, Internet & Phrases",rows:[
+    ["Download information/songs/films","скачать информацию, музыку, фильмы","ma'lumot/qo'shiq/film yuklab olmoq"],
+    ["Online","онлайн, в сети","onlayn / tarmoqda"],
+    ["Surf the Net","пользоваться интернетом","internetda kezmoq / foydalanmoq"],
+    ["Call back","перезвонить","qayta qo'ng'iroq qilmoq"],
+    ["Flower","цветок","gul"],
+    ["Graduation","окончание","bitirish / tamomlash"],
+    ["Instant messaging","быстрый обмен смс","tezkor xabar almashish"],
+    ["Make a phone call","позвонить","telefon qo'ng'irog'i qilmoq"],
+    ["Send a text message","отправить сообщение","matnli xabar yubormoq"],
+    ["Sir","Сэр","janob / ser"],
+    ["Skype (n&v)","Скайп","Skype (ot va fe'l)"],
+    ["Spring","весна","bahor"],
+    ["Talk on the phone","разговаривать по телефону","telefonda gaplashmoq"],
+    ["Use a social media site","использовать социальные сети","ijtimoiy tarmoq saytidan foydalanmoq"],
+    ["Can I leave a message?","Могу ли я оставить сообщение?","Xabar qoldirsam maylimi?"],
+    ["Hold on","Подождать","Kutib turing / ushlab turing"],
+    ["How may I help you?","Как я могу вам помочь?","Sizga qanday yordam bera olaman?"],
+    ["I can't talk right now","Я сейчас не могу разговаривать","Hozir gaplasha olmayman"],
+    ["I'm ..., by the way","Кстати, я ...","Aytgancha, men ..."],
+    ["I'm (just) kidding","Я просто шучу","Shunchaki hazillashyapman"],
+    ["Is ... there?","Здесь есть ...?","... shu yerdami?"],
+    ["Listen,...","Слушайте ...","Tinglang... / Eshiting..."],
+    ["Yep","Да","Ha (norasmiy)"]]},
+    {label:"7b · Tech, Actions & Phrases",rows:[
+    ["Antivirus software","антивирусное программное обеспечение","antivirus dasturi"],
+    ["Area","площадь, пространство","maydon / hudud / soha"],
+    ["Battery","батарея","batareya / akkumulyator"],
+    ["Be stuck","застрять","tiqilib qolmoq / qotib qolmoq"],
+    ["Button","пуговица / кнопка","tugma"],
+    ["Charge (v)","подзарядить","quvvatlantirmoq"],
+    ["Enter password","ввести пароль","parol kiritmoq"],
+    ["First thing in the morning","первым делом утром","ertalab eng birinchi navbatda"],
+    ["Happen","происходить","sodir bo'lmoq / yuz bermoq"],
+    ["Have a trouble with","иметь проблемы с","... bilan muammoga duch kelmoq"],
+    ["Install","установить","o'rnatmoq (dastur)"],
+    ["Leave","оставлять / уходить","qoldirmoq / ketmoq"],
+    ["Look for","искать","qidirmoq"],
+    ["Nothing","ничего","hech narsa"],
+    ["Paper","бумага","qog'oz"],
+    ["Press","пресса / нажимать","bosmoq (tugmani) / matbuot"],
+    ["Print","шрифт, печать","chop etmoq / bosma"],
+    ["Printer","принтер","printer"],
+    ["Program","программа","dastur"],
+    ["Project","проект","loyiha"],
+    ["Show (v)","показывать","ko'rsatmoq"],
+    ["Someone","кто-то, кое-что","kimdir"],
+    ["Something","что-то","biror narsa"],
+    ["Technician","техник","texnik xodim / mutaxassis"],
+    ["Turn on/off","включать / выключать","yoqmoq / o'chirmoq"],
+    ["Username","имя пользователя","foydalanuvchi nomi"],
+    ["Can I/you give you/me a hand?","Могу ли я вам / не могли вы помочь?","Yordam bera olamanmi / bera olasizmi?"],
+    ["Can you help me?","Можете мне помочь?","Menga yordam bera olasizmi?"],
+    ["I don't know how to...","Я не знаю как ...","... qilishni bilmayman"],
+    ["Need any help?","Вам нужна помощь?","Yordam kerakmi?"],
+    ["Thank you so much","Большое спасибо","Katta rahmat"],
+    ["Thanks anyway","Всё равно спасибо","Baribir rahmat"]]},
+    {label:"7c · Descriptions & Phrases",rows:[
+    ["That's very kind of you.","Вы очень добры.","Siz juda mehribonsiz / olijanobsiz."],
+    ["What can I do for you?","Что я могу сделать для вас?","Siz uchun nima qila olaman?"],
+    ["You're welcome","Не стоит благодарности!","Arzimaydi!"],
+    ["All over the world","по всему миру","butun dunyo bo'ylab"],
+    ["Almost","почти","deyarli"],
+    ["And so on","и так далее","va hokazo"],
+    ["Arrow","стрела","strelka / o'q"],
+    ["Confusing","сбивающий с толку","chalkashtiruvchi / tushunarsiz"],
+    ["Difficult","трудный","qiyin"]]},
+    {label:"7d · Computer language",rows:[
+    ["Simple","простой","oddiy"],
+    ["Speaker (person)","говорящий","so'zlovchi (gapiruvchi shaxs)"],
+    ["Technology","технология","texnologiya"],
+    ["Useful","полезный","foydali"],
+    ["User","потребитель, употребляющий","foydalanuvchi"],
+    ["Click (v)","щелкать","bosmoq / chertmoq (sichqonchani)"],
+    ["Copy","копия","nusxa / nusxa ko'chirmoq"],
+    ["Cut","резать","kesmoq"],
+    ["Delete","удалить","o'chirmoq"],
+    ["Document","документ","hujjat"],
+    ["File","файл","fayl"],
+    ["Key","клавиша / основной","tugma / asosiy"],
+    ["Mouse","мышка","sichqoncha"],
+    ["Paste","вставить","qo'ymoq / joylashtirmoq"],
+    ["Save","сохранить","saqlamoq"],
+    ["Shortcut","горячие клавиши","tezkor tugmalar"]]},
+    {label:"7d · Phrases & Weather",rows:[
+    ["Which...?","Который?","Qaysi...?"],
+    ["Annoying","досадный, раздражающий","g'ashga tegadigan / bezovta qiluvchi"],
+    ["Concert","концерт","konsert"],
+    ["Decide","решать","qaror qilmoq"],
+    ["Exam","экзамен","imtihon"],
+    ["For a while","какое-то время","bir muddat"],
+    ["Have a good time","хорошо провести время","vaqtni yaxshi o'tkazmoq"],
+    ["Inside","внутри","ichida"],
+    ["Loud","громко","baland ovozda / shovqinli"],
+    ["Take a break","сделать перерыв","tanaffus qilmoq"],
+    ["Tonight","сегодня вечером","bugun kechqurun"],
+    ["It's cloudy","облачно","havo bulutli"],
+    ["It's cold","холодно","sovuq"],
+    ["It's hot","жарко","issiq"],
+    ["It's raining","идет дождь","yomg'ir yog'yapti"],
+    ["It's snowing","идет снег","qor yog'yapti"],
+    ["It's sunny","солнечно","havo quyoshli"],
+    ["It's warm","тепло","iliq"],
+    ["It's windy","ветренно","shamolli"],
+    ["What's the weather like?","Как погода?","Ob-havo qanday?"],
+    ["Anyway,...","Во всяком случае...","Baribir... / Har holda..."],
+    ["Dear,...","Дорогой","Aziz..."],
+    ["How about...?","Как насчет?","... haqida nima deysiz? / ...-chi?"],
+    ["How's life?","Как жизнь?","Hayot qalay?"],
+    ["I hope you're...","Надеюсь ты ...","Umid qilamanki, sen ..."],
+    ["That sounds like fun","Звучит интересно","Qiziqarli eshitiladi"],
+    ["That's all for now","Это все на данный момент","Hozircha shu"],
+    ["Write back soon","Напишите в ближайшее время","Tez orada javob yozing"],
+    ["Yours,...","Ваш ...","Sizniki, ... (xat oxirida)"]]},
+    {label:"8 · Cover & 8a",rows:[
+    ["Memory","память","xotira"],
+    ["Holiday","выходной, праздник","dam olish kuni, bayram"],
+    ["Ago","тому назад","avval / oldin"],
+    ["At least","как минимум","hech bo'lmaganda"],
+    ["Enjoy","наслаждаться","zavqlanmoq"],
+    ["For ages","на века, с долгих времен","uzoq vaqtdan beri"],
+    ["Hat","шляпа","shlyapa"],
+    ["Horrible","ужасный","dahshatli"],
+    ["Last night","прошлой ночью","kecha kechqurun"],
+    ["Little","маленький","kichkina"],
+    ["Piece","кусок","bo'lak"],
+    ["Purse","кошелек","hamyon"],
+    ["Share","делить","bo'lishmoq"],
+    ["The other side","другая сторона","narigi tomon"],
+    ["The whole time","постоянно","butun vaqt davomida"],
+    ["Ugly","неприятный","xunuk / yoqimsiz"],
+    ["Wear","одевать","kiymoq"],
+    ["Yesterday","вчера","kecha"]]},
+    {label:"8b · People, School & Subjects",rows:[
+    ["Artist","артист / художник","rassom / artist"],
+    ["Back then","уже тогда, в те времена","o'sha paytlarda"],
+    ["Become","становиться","bo'lmoq / aylanmoq"],
+    ["Century","век","asr"],
+    ["Choose","выбирать","tanlamoq"],
+    ["Computer programmer","программист","dasturchi"],
+    ["Cousin","кузин, кузина","amakivachcha / xolavachcha"],
+    ["Graduate","выпускник","bitiruvchi"],
+    ["Secondary school","средняя школа","o'rta maktab"],
+    ["Study","учиться","o'qimoq / o'rganmoq"],
+    ["Teach","учить","o'rgatmoq"],
+    ["Thousand","тысяча","ming"],
+    ["Art","рисование, искусство","rasm chizish, san'at"],
+    ["Biology","биология","biologiya"],
+    ["Chemistry","химия","kimyo"],
+    ["English literature","английская литература","ingliz adabiyoti"],
+    ["Geography","география","geografiya"],
+    ["History","история","tarix"],
+    ["IT (Information technology)","Информационные технологии","axborot texnologiyalari"],
+    ["Mathematics (maths)","математика","matematika"],
+    ["PE (physical education)","физкультура","jismoniy tarbiya"],
+    ["Physics","физика","fizika"],
+    ["It's a small world!!!","Этот мир тесен!!!","Dunyo tor ekan!"],
+    ["What a surprise!","Какой сюрприз!","Qanday kutilmagan hol!"],
+    ["Why...?","Почему ...?","Nega ...?"],
+    ["You look familiar","Вы кажетесь мне знакомым","Siz menga tanish ko'rinasiz"]]},
+    {label:"8c · Start (partial)",rows:[
+    ["Act (v)","действовать, играть роль","harakat qilmoq / rol o'ynamoq"],
+    ["At the age of","в возрасте","... yoshida"],
+    ["Be born","родиться","tug'ilmoq"],
+    ["Begin","начинать","boshlamoq"],
+    ["Classic","классический","klassik"]]},
+    {label:"Irregular verbs A–K (V1 - V2)",rows:[
+    ["be - was/were","быть","bo'lmoq"],
+    ["become - became","становиться","bo'lmoq / aylanmoq"],
+    ["begin - began","начинать","boshlamoq"],
+    ["break - broke","ломать","sindirmoq"],
+    ["bring - brought","приносить","olib kelmoq"],
+    ["build - built","строить","qurmoq"],
+    ["buy - bought","покупать","sotib olmoq"],
+    ["catch - caught","ловить","tutmoq / ushlamoq"],
+    ["choose - chose","выбирать","tanlamoq"],
+    ["come - came","приходить","kelmoq"],
+    ["cost - cost","стоить","(narxi) turmoq"],
+    ["cut - cut","резать","kesmoq"],
+    ["do - did","делать","qilmoq"],
+    ["draw - drew","рисовать","chizmoq"],
+    ["drink - drank","пить","ichmoq"],
+    ["drive - drove","водить","haydamoq"],
+    ["eat - ate","есть","yemoq"],
+    ["fall - fell","падать","yiqilmoq"],
+    ["feed - fed","кормить","boqmoq / ovqatlantirmoq"],
+    ["feel - felt","чувствовать","his qilmoq"],
+    ["fight - fought","драться","urishmoq / kurashmoq"],
+    ["find - found","находить","topmoq"],
+    ["fly - flew","летать","uchmoq"],
+    ["forget - forgot","забывать","unutmoq"],
+    ["get - got","получать","olmoq"],
+    ["give - gave","давать","bermoq"],
+    ["go - went","идти","bormoq"],
+    ["grow - grew","расти","o'smoq"],
+    ["hang - hung","вешать","osmoq"],
+    ["have - had","иметь","ega bo'lmoq"],
+    ["hear - heard","слышать","eshitmoq"],
+    ["hide - hid","прятать","yashirmoq"],
+    ["hit - hit","ударять","urmoq"],
+    ["hold - held","держать","ushlab turmoq"],
+    ["hurt - hurt","причинять боль","og'ritmoq"],
+    ["keep - kept","хранить","saqlamoq"],
+    ["know - knew","знать","bilmoq"]]},
+    {label:"Irregular verbs L–W (V1 - V2)",rows:[
+    ["learn - learned","учить","o'rganmoq"],
+    ["lend - lent","одолжить","qarz bermoq"],
+    ["let - let","позволять","ruxsat bermoq"],
+    ["lie - lay","лежать","yotmoq"],
+    ["lose - lost","терять / проигрывать","yo'qotmoq / yutqazmoq"],
+    ["make - made","делать","yasamoq"],
+    ["mean - meant","означать","anglatmoq"],
+    ["meet - met","встречать","uchratmoq"],
+    ["pay - paid","платить","to'lamoq"],
+    ["put - put","класть","qo'ymoq"],
+    ["read - read","читать","o'qimoq"],
+    ["ride - rode","ехать верхом","minmoq"],
+    ["ring - rang","звонить","qo'ng'iroq qilmoq"],
+    ["run - ran","бегать","yugurmoq"],
+    ["say - said","говорить","aytmoq"],
+    ["see - saw","видеть","ko'rmoq"],
+    ["sell - sold","продавать","sotmoq"],
+    ["send - sent","отправлять","yubormoq"],
+    ["sing - sang","петь","kuylamoq / qo'shiq aytmoq"],
+    ["sit - sat","сидеть","o'tirmoq"],
+    ["sleep - slept","спать","uxlamoq"],
+    ["speak - spoke","говорить","gapirmoq"],
+    ["spend - spent","тратить","sarflamoq"],
+    ["stand - stood","стоять","turmoq"],
+    ["steal - stole","красть","o'g'irlamoq"],
+    ["swim - swam","плавать","suzmoq"],
+    ["take - took","брать","olmoq"],
+    ["teach - taught","преподавать","o'rgatmoq"],
+    ["tell - told","рассказывать","aytib bermoq"],
+    ["think - thought","думать","o'ylamoq"],
+    ["throw - threw","бросать","otmoq"],
+    ["understand - understood","понимать","tushunmoq"],
+    ["wake - woke","просыпаться","uyg'onmoq"],
+    ["wear - wore","носить","kiymoq"],
+    ["win - won","побеждать","yutmoq / g'alaba qilmoq"],
+    ["write - wrote","писать","yozmoq"]]}
+    ];
+
+    const WORDS=[],CATS=[];
+    SECTIONS.forEach((s,ci)=>{CATS.push(s.label);s.rows.forEach(r=>WORDS.push({id:WORDS.length,cat:ci,en:r[0],ru:r[1],uz:r[2]}));});
+    // Load Admin custom words if any
+    const customWords = JSON.parse(localStorage.getItem('umu_custom_words_v1') || '[]');
+    customWords.forEach(cw => WORDS.push({id:WORDS.length, cat:cw.cat, en:cw.en, ru:cw.ru, uz:cw.uz}));
+
+    // Populate Admin Category Dropdown
+    const admCatSel = document.getElementById('adm-word-cat');
+    if (admCatSel) {
+        admCatSel.innerHTML = CATS.map((c, idx) => `<option value="${idx}">${c}</option>`).join('');
+    }
+    window.adminAddWord = function(e) {
+        e.preventDefault();
+        const cat = +document.getElementById('adm-word-cat').value;
+        const en = document.getElementById('adm-word-en').value.trim();
+        const uz = document.getElementById('adm-word-uz').value.trim();
+        const ru = document.getElementById('adm-word-ru').value.trim();
+        const nw = {id: WORDS.length, cat, en, ru, uz};
+        WORDS.push(nw);
+        customWords.push({cat, en, ru, uz});
+        localStorage.setItem('umu_custom_words_v1', JSON.stringify(customWords));
+        buildDeck(); updateStats(); render();
+        e.target.reset();
+        showGlobalToast("Yangi so'z qo'shildi!", `"${en}" lug'at bazasiga muvaffaqiyatli qo'shildi.`);
+    };
+    window.exportPortalData = function() {
+        const payload = { exported_at: new Date().toISOString(), custom_words: customWords, grammar_topics: GRAMMAR_TOPICS };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'umu_mektebi_postgresql_seed.json';
+        a.click();
+    };
+
+    const $=s=>document.querySelector(s);
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+    const n=o=>Object.keys(o).length;
+    const baseEn=en=>en.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+    const norm=s=>baseEn(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9'\s]/g,' ').replace(/\s+/g,' ').trim();
+    const speakText=en=>baseEn(en).replace(/\.{2,}/g,', ').replace(/\//g,', ');
+    function toast(m){showGlobalToast('Vocab Trainer', m);}
+
+    const KEY='umu-vocab-trainer-v1';let mem=null;
+    const defaults=()=>({mastered:{},missed:{},streak:0,best:0,accent:'en-US',voice:'',slow:false,sfx:true,auto:true,chaseBest:0,split:{},done:{},lnDir:'e2m',lnSkip:false});
+    function load(){let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){raw=mem;}try{return Object.assign(defaults(),raw?JSON.parse(raw):{});}catch(e){return defaults();}}
+    function save(){const s=JSON.stringify(P);try{localStorage.setItem(KEY,s);}catch(e){mem=s;}}
+    let P=load();
+
+    function mark(id,ok){
+      if(ok){P.mastered[id]=1;delete P.missed[id];P.streak++;if(P.streak>P.best)P.best=P.streak;}
+      else{P.missed[id]=1;delete P.mastered[id];P.streak=0;}
+      save();updateStats();
+    }
+
+    const synth=window.speechSynthesis;let voices=[];
+    const vl=v=>v.lang.replace('_','-').toLowerCase();
+    function accentVoices(){return voices.filter(v=>vl(v)===P.accent.toLowerCase());}
+    function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));fillVoices();}
+    function fillVoices(){
+      const list=accentVoices();
+      if(P.voice&&!list.some(v=>v.name===P.voice))P.voice='';
+      $('#voice').innerHTML='<option value="">Auto voice</option>'+list.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');
+      $('#voice').value=P.voice;
+    }
+    function speak(text){
+      if(!synth){toast('Speech is not supported in this browser');return;}
+      synth.cancel();
+      const u=new SpeechSynthesisUtterance(speakText(text));
+      u.lang=P.accent;
+      const list=accentVoices();
+      const v=list.find(x=>x.name===P.voice)||list.find(x=>x.default)||list[0];
+      if(v)u.voice=v;
+      u.rate=P.slow?0.75:1;
+      synth.speak(u);
+    }
+    function speakCurrent(){
+      if(!deck.length)return;
+      if(mode==='flash')speak(WORDS[deck[fc.i]].en);
+      else if(mode==='learn'){if(ln.phase==='run'&&ln.queue.length)speak(WORDS[ln.queue[0]].en);}
+      else if(mode==='type')speak(WORDS[deck[ty.i]].en);
+      else if(mode==='quiz'){if(qz.phase==='q'){const q=qz.qs[qz.i];if(q.dir==='e2m'||qz.picked!==null)speak(WORDS[q.id].en);}}
+      else if(mode==='chase'){if(ch.phase==='play'&&ch.queue.length)speak(WORDS[ch.queue[ch.qi]].en);}
+    }
+    function syncSlow(){$('#slow').setAttribute('aria-pressed',String(P.slow));}
+
+    let AC=null;
+    function ac(){
+      if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C){try{AC=new C();}catch(e){}}}
+      if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}
+      return AC;
+    }
+    function tone(f,d,type,vol,when,slideTo){
+      const a=ac();if(!a)return;
+      const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();
+      o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+      if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+d);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol||0.06,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+0.03);
+    }
+    function sfx(k){
+      if(!P.sfx)return;
+      switch(k){
+        case 'ok':tone(660,.09,'triangle',.08);tone(990,.14,'triangle',.08,.08);break;
+        case 'ok2':tone(520,.1,'triangle',.06);break;
+        case 'coin':tone(1318,.05,'square',.025);tone(1760,.08,'square',.025,.05);break;
+        case 'bad':tone(240,.28,'sawtooth',.07,0,110);break;
+        case 'bad2':tone(180,.12,'square',.04);break;
+        case 'caught':tone(320,.5,'sawtooth',.08,.05,60);tone(110,.7,'square',.05,.15,40);break;
+        case 'win':[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.08,i*.1));break;
+        case 'start':tone(392,.08,'triangle',.06);tone(587,.12,'triangle',.06,.08);break;
+      }
+    }
+
+    let mode='flash',filter='all',deck=[];
+    let fc={i:0,flip:false},ty,qz={phase:'setup',dir:'mixed',len:'10'};
+    const newTy=i=>({i,state:'idle',hint:0,missed:false,revealed:false,val:'',diff:''});
+
+    const MIN_PART=7;
+    let partsOpen=false,partsDraft=null;
+    const isStatic=f=>f==='all'||/^\d+$/.test(f);
+    const topicName=()=>filter==='all'?'All words':/^\d+$/.test(filter)?CATS[+filter]:filter==='missed'?'Missed words':'Not mastered yet';
+    function baseIds(){
+      return WORDS.filter(w=>filter==='all'||(filter==='missed'?P.missed[w.id]:filter==='unmastered'?!P.mastered[w.id]:String(w.cat)===filter)).map(w=>w.id);
+    }
+    function splitIds(ids,k){
+      const out=[],len=ids.length,base=Math.floor(len/k),extra=len%k;let p=0;
+      for(let i=0;i<k;i++){const sz=base+(i<extra?1:0);out.push(ids.slice(p,p+sz));p+=sz;}
+      return out;
+    }
+    const partKey=(f,k,i)=>f+':'+k+':'+i;
+    function curSplit(){
+      if(!isStatic(filter))return null;
+      const s=P.split[filter];if(!s)return null;
+      const base=baseIds(),max=Math.floor(base.length/MIN_PART);
+      if(s.n<2||s.n>max)return null;
+      return {n:s.n,i:Math.min(Math.max(0,s.i||0),s.n-1),parts:splitIds(base,s.n)};
+    }
+    function buildDeck(){const sp=curSplit();deck=sp?sp.parts[sp.i]:baseIds();}
+    const partLabel=()=>{const sp=curSplit();return sp?`${topicName()} · ${sp.i+1}/${sp.n}-qism`:topicName();};
+
+    function renderParts(){
+      const box=$('#partsBox'),btn=$('#partsBtn');if(!box||!btn)return;
+      const sp=curSplit();
+      btn.textContent=sp?`✂️ ${sp.i+1}-qism / ${sp.n}`:"✂️ Qismlarga bo'lish";
+      btn.setAttribute('aria-pressed',String(partsOpen));
+      let h='';
+      if(partsOpen){
+        const base=baseIds(),total=base.length,max=Math.floor(total/MIN_PART);
+        h+=`<div class="panel pbox"><div class="meta" style="margin:0 0 6px"><b style="color:var(--text)">✂️ Qismlarga bo'lish — ${esc(topicName())} (${total} ta so'z)</b><button class="mini" data-act="pclose">✕</button></div>`;
+        if(!isStatic(filter)){
+          h+=`<p class="note">Qismlarga bo'lish uchun kategoriya yoki «All words» ni tanlang.</p>`;
+        }else if(max<2){
+          h+=`<p class="note">Bu mavzuda ${total} ta so'z bor. Hammasini birdan o'rganing.</p>`;
+        }else{
+          if(partsDraft==null||partsDraft<2||partsDraft>max)partsDraft=sp?sp.n:Math.min(max,Math.max(2,Math.round(total/10)));
+          const sizes=splitIds(base,partsDraft).map(p=>p.length),mn=Math.min(...sizes),mx=Math.max(...sizes);
+          h+=`<p class="note">Mavzuni nechta qismga bo'lamiz? Har bir qismda kamida ${MIN_PART} ta so'z bo'ladi (ko'pi bilan ${max} ta qism).</p>
+          <div class="row" style="margin-top:6px"><div class="stp"><button data-act="pdec" ${partsDraft<=2?'disabled':''}>−</button><b>${partsDraft}</b><button data-act="pinc" ${partsDraft>=max?'disabled':''}>+</button><span>qism · har birida ${mn===mx?mn:mn+'–'+mx} ta so'z</span></div>
+          <button class="primary" data-act="papply">${sp&&sp.n===partsDraft?'✓ Qo\'llangan':'Bo\'lish'}</button></div>`;
+          if(sp){
+            h+=`<div class="pgrid">${sp.parts.map((p,j)=>{const d=P.done[partKey(filter,sp.n,j)];return `<button data-act="part" data-j="${j}" aria-pressed="${j===sp.i}"><b>${d?'✅ ':''}${j+1}-qism</b><small>${p.length} ta so'z</small></button>`;}).join('')}</div>
+            <div class="row"><button class="primary" data-act="partlearn">🎯 Shu qismni o'rganishni boshlash</button><button data-act="partoff">Butun mavzu</button></div>`;
+          }
+        }
+        h+='</div>';
+      }else if(sp){
+        const d=P.done[partKey(filter,sp.n,sp.i)];
+        h=`<div class="panel pinfo"><span>📦 <b>${esc(topicName())}</b> — ${sp.i+1}/${sp.n}-qism · ${deck.length} ta so'z${d?' ✅':''}</span><span class="tg"><button data-act="parts">Qismni almashtirish</button><button class="primary" data-act="partlearn">🎯 O'rganish</button></span></div>`;
+      }
+      box.innerHTML=h;box.style.display=h?'block':'none';
+    }
+    function applySplitChange(){buildDeck();resetStates();render();renderParts();}
+    function resetStates(){fc={i:0,flip:false};ty=newTy(0);qz={phase:'setup',dir:qz.dir,len:qz.len};ch=newCh();ln=newLn();sc.gT=.85;}
+
+    function fillFilter(){
+      const opts=[['all',`All words (${WORDS.length})`],
+        ...CATS.map((c,i)=>[String(i),`${c} (${WORDS.filter(w=>w.cat===i).length})`]),
+        ['missed',`⚠ Missed words (${n(P.missed)})`],['unmastered',`Not mastered yet (${WORDS.length-n(P.mastered)})`]];
+      const sel=$('#filter');
+      sel.innerHTML=opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('');
+      sel.value=filter;
+    }
+    function updateStats(){
+      $('#stats').innerHTML=`<span>✅ ${n(P.mastered)}/${WORDS.length}</span><span>🔁 ${n(P.missed)}</span><span>🔥 ${P.streak} <small>best ${P.best}</small></span>`;
+      fillFilter();
+    }
+
+    const view=$('#view');
+    function render(){
+      document.querySelectorAll('#vocab-app .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+      if(!deck.length){view.innerHTML='<div class="panel center">No words match this filter yet. Pick another filter above.</div>';return;}
+      if(mode==='flash')rFlash();else if(mode==='learn')rLearn();else if(mode==='type')rType();else if(mode==='quiz')rQuiz();else rChase();
+    }
+
+    function rFlash(){
+      const w=WORDS[deck[fc.i]];
+      const st=P.mastered[w.id]?'<span class="badge good">Mastered</span>':P.missed[w.id]?'<span class="badge bad">Needs review</span>':'<span></span>';
+      view.innerHTML=`<div class="meta"><span>${fc.i+1} / ${deck.length}</span>${st}</div>
+      <div class="scene" data-act="flip"><div class="card ${fc.flip?'flipped':''}" id="card">
+        <div class="face front"><div class="cat">${esc(CATS[w.cat])}</div><div class="en">${esc(w.en)}</div><div class="tip">Click or press Space to flip</div></div>
+        <div class="face back"><div class="cat">${esc(CATS[w.cat])}</div><div class="lang">RU</div><div class="mean">${esc(w.ru)}</div><div class="lang">UZ</div><div class="mean">${esc(w.uz)}</div></div>
+      </div></div>
+      <div class="row"><button data-act="fprev">← Prev</button><button class="bad" data-act="review">Need review ↓</button><button class="good" data-act="know">Know it ↑</button><button data-act="fnext">Next →</button></div>`;
+    }
+    function fcGo(d){fc.i=(fc.i+d+deck.length)%deck.length;fc.flip=false;render();}
+
+    const GAP_AGAIN=2,GAP_HARD=4,GAP_EASY2=6;
+    const newLn=()=>({phase:'setup',ids:[],queue:[],st:{},flip:false,revealed:false,stats:{again:0,hard:0,easy:0,reviews:0}});
+    let ln=newLn();
+
+    function lnStart(only){
+      if(!deck.length)return;
+      let ids=(only&&only.length?only:deck).slice();
+      if(!only&&P.lnSkip)ids=ids.filter(id=>!P.mastered[id]);
+      if(!ids.length){toast("Bu qismdagi barcha so'zlar allaqachon o'zlashtirilgan");return;}
+      ln=Object.assign(newLn(),{phase:'run',ids:ids.slice(),queue:shuffle(ids)});
+      ids.forEach(id=>{ln.st[id]={need:1,fails:0,seen:0};});
+      render();
+    }
+    function lnSetup(){
+      const o=(v,t)=>`<option value="${v}" ${P.lnDir===v?'selected':''}>${t}</option>`;
+      view.innerHTML=`<div class="panel center"><h2 style="font-size:20px;font-weight:800;margin-bottom:6px">🎯 O'rganish rejimi</h2>
+      <p><b>${esc(partLabel())}</b> — ${deck.length} ta so'z</p>
+      <p class="note">Kartani aylantirib, o'zingizni baholaysiz:<br>✅ <b>Oson</b> — so'z ro'yxatdan chiqadi · 🤔 <b>Qiyin</b> — biroz keyin yana chiqadi · 😣 <b>Eslay olmadim</b> — tez-tez qaytaveradi.</p>
+      <label>Yo'nalish <select id="lndir">${o('e2m',"English → Ma'no")}${o('m2e',"Ma'no → English")}</select></label>
+      <label><input type="checkbox" id="lnskip" ${P.lnSkip?'checked':''}> Allaqachon o'zlashtirilgan so'zlarni o'tkazib yuborish</label>
+      <div class="row"><button class="primary" data-act="lstart">Boshlash ↵</button></div></div>`;
+    }
+    function lnEnd(){
+      const hard=ln.ids.filter(id=>ln.st[id].fails>0).sort((a,b)=>ln.st[b].fails-ln.st[a].fails);
+      const sp=curSplit(),hasNext=!!(sp&&sp.i<sp.n-1);
+      const list=hard.map(id=>{const w=WORDS[id];return `<li><button class="mini" data-act="say" data-id="${id}">🔊</button> <b>${esc(w.en)}</b> — ${esc(w.ru)} · ${esc(w.uz)} <small>(${ln.st[id].fails}×)</small></li>`;}).join('');
+      view.innerHTML=`<div class="panel center"><h2 style="font-size:22px;font-weight:800">🎉 Qism o'zlashtirildi!</h2><p><b>${esc(partLabel())}</b></p>
+      <div class="grid"><div><b>${ln.ids.length}</b>So'zlar</div><div><b>${ln.stats.reviews}</b>Ko'rilgan</div><div><b>${ln.stats.again}</b>😣 Qayta</div><div><b>${ln.stats.hard}</b>🤔 Qiyin</div><div><b>${ln.stats.easy}</b>✅ Oson</div></div>
+      ${hard.length?`<h3>Qiyin bo'lgan so'zlar</h3><ul class="miss">${list}</ul>`:`<p>Hammasi birinchi urinishda oson bo'ldi!</p>`}
+      <div class="row">${hasNext?'<button class="primary" data-act="lnextpart">Keyingi qism ▶ ↵</button>':''}<button ${hasNext?'':'class="primary"'} data-act="lrestart">🔁 Qayta o'rganish</button>${hard.length?'<button data-act="lhard">Qiyin so\'zlarni mashq qilish</button>':''}<button data-act="lmenu">Menu</button></div></div>`;
+    }
+    function rLearn(){
+      if(ln.phase==='setup')return lnSetup();
+      if(ln.phase==='end')return lnEnd();
+      const id=ln.queue[0],w=WORDS[id],s=ln.st[id],total=ln.ids.length,done=total-ln.queue.length,e2m=P.lnDir==='e2m';
+      const meaning=`<div class="lang">RU</div><div class="mean">${esc(w.ru)}</div><div class="lang">UZ</div><div class="mean">${esc(w.uz)}</div>`;
+      const front=e2m?`<div class="en">${esc(w.en)}</div>`:meaning;
+      const back=e2m?meaning:`<div class="en">${esc(w.en)}</div>`;
+      const badge=s.fails>0?'<span class="badge bad">🔁 qiyin so\'z</span>':s.seen===0?'<span class="badge">yangi</span>':'<span></span>';
+      const dis=ln.revealed?'':'disabled';
+      view.innerHTML=`<div class="meta"><span>🎯 ${esc(partLabel())}</span><span class="tg"><button id="autoBtn" data-act="auto" aria-pressed="${P.auto}">🗣 Auto-speak</button></span></div>
+      <div class="meta"><span>O'zlashtirildi ${done} / ${total} · navbatda ${ln.queue.length} ta</span>${badge}</div>
+      <div class="bar-prog"><i style="width:${done/total*100}%"></i></div>
+      <div class="scene" data-act="lflip"><div class="card ${ln.flip?'flipped':''}" id="card">
+        <div class="face front"><div class="cat">${esc(CATS[w.cat])}</div>${front}<div class="tip">Aylantirish: bosing yoki Space</div></div>
+        <div class="face back"><div class="cat">${esc(CATS[w.cat])}</div>${back}</div>
+      </div></div>
+      <div class="row"><button data-act="listen">🔊 Tinglash (R)</button></div>
+      <div class="row"><button class="rate bad" data-act="lrate" data-r="1" ${dis}>😣 Eslay olmadim (1)</button><button class="rate" data-act="lrate" data-r="2" ${dis}>🤔 Qiyin (2)</button><button class="rate good" data-act="lrate" data-r="3" ${dis}>✅ Oson (3)</button></div>`;
+    }
+    function lnFlip(){
+      if(mode!=='learn'||ln.phase!=='run')return;
+      ln.flip=!ln.flip;
+      const c=$('#card');if(c)c.classList.toggle('flipped',ln.flip);
+      if(!ln.revealed&&ln.flip){
+        ln.revealed=true;
+        document.querySelectorAll('.rate').forEach(b=>{b.disabled=false;});
+        if(P.auto)speak(WORDS[ln.queue[0]].en);
+      }
+    }
+    function lnRate(r){
+      if(mode!=='learn'||ln.phase!=='run'||!ln.revealed)return;
+      const q=ln.queue,id=q.shift(),s=ln.st[id];
+      s.seen++;ln.stats.reviews++;
+      if(r===3){
+        ln.stats.easy++;s.need--;
+        if(s.need<=0)mark(id,true);
+        else q.splice(Math.min(q.length,GAP_EASY2),0,id);
+      }else{
+        s.need=2;s.fails++;
+        if(r===1){ln.stats.again++;mark(id,false);q.splice(Math.min(q.length,GAP_AGAIN),0,id);}
+        else{ln.stats.hard++;q.splice(Math.min(q.length,GAP_HARD),0,id);}
+      }
+      ln.flip=false;ln.revealed=false;
+      if(!q.length){
+        ln.phase='end';
+        const sp=curSplit();
+        if(sp){P.done[partKey(filter,sp.n,sp.i)]=1;save();renderParts();}
+        sfx('win');
+      }
+      render();
+    }
+    function lnNextPart(){
+      const sp=curSplit();if(!sp||sp.i>=sp.n-1)return;
+      P.split[filter].i=sp.i+1;save();
+      buildDeck();resetStates();renderParts();lnStart();
+    }
+
+    function rType(){
+      const w=WORDS[deck[ty.i]],done=ty.state==='done',target=baseEn(w.en);
+      let fb='',hint='';
+      if(ty.hint>0&&!done)hint=`<div class="hintline">${esc(target.split('').map((c,i)=>i<ty.hint?c:(/[A-Za-z0-9]/.test(c)?'_':c)).join(''))}</div>`;
+      if(ty.state==='wrong')fb=`<div class="fb badbox">Not quite — compare:${ty.diff}</div>`;
+      if(done)fb=`<div class="fb goodbox">${ty.revealed?'Answer:':'✓ Correct!'} <b>${esc(w.en)}</b></div>`;
+      view.innerHTML=`<div class="meta"><span>${ty.i+1} / ${deck.length}</span><span class="tag">${esc(CATS[w.cat])}</span></div>
+      <div class="panel center"><div class="lang">RU</div><div class="mean">${esc(w.ru)}</div><div class="lang">UZ</div><div class="mean">${esc(w.uz)}</div>
+      <div class="row"><button data-act="listen">🔊 Play audio</button></div>
+      <input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ty.val)}" ${done?'readonly':''} placeholder="Type the English word or phrase, press Enter">
+      ${hint}${fb}
+      <div class="row"><button data-act="tprev">← Prev</button><button data-act="hint">💡 Hint</button><button data-act="reveal">👁 Reveal</button><button class="primary" data-act="check">${done?'Next ↵':'Check ↵'}</button><button data-act="tnext">Skip →</button></div></div>`;
+      const a=$('#ans');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length);}
+    }
+    function diffHTML(typed,target){
+      const t=typed.trim();let a='',b='';
+      const sp=c=>c===' '?'&nbsp;':esc(c);
+      for(let i=0;i<Math.max(t.length,target.length);i++){
+        const x=t[i],y=target[i];
+        const ok=x!==undefined&&y!==undefined&&x.toLowerCase()===y.toLowerCase();
+        a+=x===undefined?'<span class="c miss">_</span>':`<span class="c ${ok?'ok':'no'}">${sp(x)}</span>`;
+        if(y!==undefined)b+=ok?`<span class="c ok">${sp(y)}</span>`:'<span class="c no">•</span>';
+      }
+      return `<div class="diff"><div><small>You typed</small>${a}</div><div><small>Pattern</small>${b}</div></div>`;
+    }
+    function tyMissOnce(id){if(!ty.missed){ty.missed=true;mark(id,false);}}
+    function tyEnter(){if(ty.state==='done')tyGo(1);else tyCheck();}
+    function tyCheck(){
+      const a=$('#ans');if(!a)return;
+      const val=a.value;if(!val.trim())return;
+      ty.val=val;const w=WORDS[deck[ty.i]];
+      if(norm(val)===norm(w.en)){
+        ty.state='done';
+        if(!ty.missed)mark(w.id,true);
+        speak(w.en);
+      }else{
+        tyMissOnce(w.id);
+        ty.state='wrong';ty.diff=diffHTML(val,baseEn(w.en));
+      }
+      render();
+    }
+    function tyHint(){
+      if(ty.state==='done')return;
+      const a=$('#ans');if(a)ty.val=a.value;
+      const w=WORDS[deck[ty.i]];
+      tyMissOnce(w.id);
+      ty.hint=Math.min(ty.hint+1,baseEn(w.en).length);
+      render();
+    }
+    function tyReveal(){
+      if(ty.state==='done')return;
+      const w=WORDS[deck[ty.i]];
+      tyMissOnce(w.id);
+      ty.state='done';ty.revealed=true;
+      speak(w.en);render();
+    }
+    function tyGo(d){ty=newTy((ty.i+d+deck.length)%deck.length);render();}
+
+    function makeOpts(id){
+      const w=WORDS[id];
+      const same=shuffle(WORDS.filter(x=>x.id!==id&&x.cat===w.cat));
+      const other=shuffle(WORDS.filter(x=>x.id!==id&&x.cat!==w.cat));
+      return shuffle([id,...same.concat(other).slice(0,3).map(x=>x.id)]);
+    }
+    function qStart(ids,all){
+      const pool=shuffle(ids);
+      const cnt=all||qz.len==='all'?pool.length:Math.min(+qz.len,pool.length);
+      const qs=pool.slice(0,cnt).map(id=>({id,dir:qz.dir==='mixed'?(Math.random()<.5?'m2e':'e2m'):qz.dir,opts:makeOpts(id)}));
+      Object.assign(qz,{phase:'q',qs,i:0,score:0,picked:null,missed:[]});
+      render();
+    }
+    function rQuiz(){
+      if(qz.phase==='setup'){
+        const o=(v,t,c)=>`<option value="${v}" ${String(c)===v?'selected':''}>${t}</option>`;
+        view.innerHTML=`<div class="panel center"><h2 style="font-size:20px;font-weight:800">Quiz</h2><p>${deck.length} words in the current filter.</p>
+        <label>Direction <select id="qdir">${o('mixed','Mixed',qz.dir)}${o('m2e','Meaning → English',qz.dir)}${o('e2m','English → Meaning',qz.dir)}</select></label>
+        <label>Questions <select id="qlen">${o('10','10',qz.len)}${o('20','20',qz.len)}${o('all','All',qz.len)}</select></label>
+        <div class="row"><button class="primary" data-act="qstart">Start round ↵</button></div></div>`;
+      }else if(qz.phase==='q'){
+        const q=qz.qs[qz.i],w=WORDS[q.id],total=qz.qs.length,answered=qz.picked!==null;
+        const prompt=q.dir==='m2e'
+          ?`<div class="lang">RU</div><div class="mean">${esc(w.ru)}</div><div class="lang">UZ</div><div class="mean">${esc(w.uz)}</div><div class="lang">Choose the English</div>`
+          :`<div class="en">${esc(w.en)}</div><div class="row"><button data-act="listen">🔊 Listen</button></div><div class="lang">Choose the meaning</div>`;
+        const opts=q.opts.map((id,k)=>{
+          const o=WORDS[id];
+          const txt=q.dir==='m2e'?`<b>${esc(o.en)}</b>`:`<span><b>${esc(o.ru)}</b><br><small>${esc(o.uz)}</small></span>`;
+          let c='';if(answered)c=id===q.id?' good':k===qz.picked?' bad':' dim';
+          return `<button class="opt${c}" data-act="pick" data-k="${k}" ${answered?'disabled':''}><span class="key">${k+1}</span>${txt}</button>`;
+        }).join('');
+        let fb='';
+        if(answered){
+          const ok=q.opts[qz.picked]===q.id;
+          fb=`<div class="fb ${ok?'goodbox':'badbox'}">${ok?'✓ Correct!':'✗ Not quite.'} <b>${esc(w.en)}</b> — ${esc(w.ru)} · ${esc(w.uz)}</div>
+          <div class="row"><button class="primary" data-act="qnext">${qz.i+1>=total?'Finish ↵':'Next ↵'}</button></div>`;
+        }
+        view.innerHTML=`<div class="meta"><span>Question ${qz.i+1} / ${total}</span><span>Score ${qz.score} · 🔥 ${P.streak}</span></div>
+        <div class="bar-prog"><i style="width:${(qz.i/total)*100}%"></i></div>
+        <div class="panel"><div class="qprompt">${prompt}</div><div class="opts">${opts}</div>${fb}</div>`;
+      }else{
+        const total=qz.qs.length,pct=Math.round(qz.score/total*100);
+        const list=qz.missed.map(id=>{const w=WORDS[id];return `<li><button class="mini" data-act="say" data-id="${id}">🔊</button> <b>${esc(w.en)}</b> — ${esc(w.ru)} · ${esc(w.uz)}</li>`;}).join('');
+        view.innerHTML=`<div class="panel center"><h2 style="font-size:20px;font-weight:800">Round complete</h2><div class="big">${qz.score} / ${total}</div><p>${pct}% · best streak ${P.best}</p>
+        ${qz.missed.length?`<h3>Missed words</h3><ul class="miss">${list}</ul>`:'<p>🎉 Perfect round!</p>'}
+        <div class="row">${qz.missed.length?'<button class="primary" data-act="qmissed">Practice missed</button>':''}<button data-act="qnew">New round ↵</button></div></div>`;
+      }
+    }
+    function pick(k){
+      if(qz.phase!=='q'||qz.picked!==null)return;
+      const q=qz.qs[qz.i];
+      if(k<0||k>=q.opts.length)return;
+      qz.picked=k;
+      const ok=q.opts[k]===q.id;
+      if(ok)qz.score++;else qz.missed.push(q.id);
+      mark(q.id,ok);
+      speak(WORDS[q.id].en);
+      render();
+    }
+    function qNext(){
+      if(qz.phase!=='q'||qz.picked===null)return;
+      if(qz.i+1>=qz.qs.length)qz.phase='sum';else{qz.i++;qz.picked=null;}
+      render();
+    }
+
+    /* CHASE MODE */
+    const GAP={3:.85,2:.55,1:.3,0:0};
+    let chLen='10';
+    const newCh=()=>({phase:'setup',queue:[],qi:0,lives:3,score:0,coins:0,done:0,first:0,firstOk:0,streak:0,best:0,missed:[],state:'ask',diff:'',win:false,newBest:false,overAt:0});
+    let ch=newCh();
+    const sc={t:0,off:0,speed:5,boost:0,ph:0,g:.85,gT:.85,lunge:0,shake:0,flash:0,lane:0,runX:0,pX:0,jump:0,laneT:0,caught:0,win:0,coinCool:0,coins:[],floats:[],sparks:[],raf:0,last:0,
+      city:Array.from({length:26},(_,i)=>({x:i/26+Math.random()*.02,w:.025+Math.random()*.03,h:.03+Math.random()*.09}))};
+
+    function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+    function ln_(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+    function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+
+    function drawRunner(c,x,y,s,ph,o){
+      c.save();c.translate(x,y);c.scale(s,s);
+      if(o.tilt)c.rotate(o.tilt);
+      const mv=o.still?0:1,bob=mv?-Math.abs(Math.sin(ph))*3:0;
+      for(const sd of [-1,1]){
+        const p=mv*Math.sin(ph+(sd>0?Math.PI:0)),lift=Math.max(0,p)*15;
+        ln_(c,sd*7,-44+bob,sd*7,-7-lift,'#334155',10);
+        ln_(c,sd*7,-6-lift,sd*7,-3-lift,'#f8fafc',11);
+      }
+      c.translate(0,bob);
+      rr(c,-15,-82,30,42,9);c.fillStyle='#FF7A00';c.fill();
+      rr(c,-10,-78,20,26,5);c.fillStyle='#14b8a6';c.fill();
+      for(const sd of [-1,1]){
+        const w=Math.sin(ph+(sd>0?0:Math.PI))*9*mv;
+        if(o.up){const u=Math.sin(ph*.8+sd)*3;ln_(c,sd*16,-76,sd*23,-102+u,'#FF7A00',8);dot(c,sd*23,-104+u,4,'#f1c9a0');}
+        else{ln_(c,sd*16,-76,sd*21,-56+w,'#FF7A00',8);dot(c,sd*21,-54+w,4,'#f1c9a0');}
+      }
+      dot(c,0,-92,11,'#f1c9a0');
+      c.fillStyle='#3b2a1a';c.fillRect(-10,-95,20,7);
+      c.fillStyle='#ef4444';c.beginPath();c.arc(0,-94,12,Math.PI,0);c.closePath();c.fill();
+      c.restore();
+    }
+    function drawInspector(c,x,y,s,ph){
+      c.save();c.translate(x,y);c.scale(s,s);
+      const bob=-Math.abs(Math.sin(ph))*3;
+      for(const sd of [-1,1]){
+        const p=Math.sin(ph+(sd>0?Math.PI:0)),lift=Math.max(0,p)*16;
+        ln_(c,sd*8,-46+bob,sd*8,-8-lift,'#111827',11);
+        ln_(c,sd*8,-7-lift,sd*8,-3-lift,'#000',12);
+      }
+      c.translate(0,bob);
+      rr(c,-18,-86,36,46,8);c.fillStyle='#1e40af';c.fill();
+      c.fillStyle='#facc15';c.fillRect(-18,-64,36,5);
+      for(const sd of [-1,1]){
+        const w=Math.sin(ph*1.3+(sd>0?0:1.7))*5;
+        ln_(c,sd*19,-80,sd*25,-104+w,'#1e40af',10);
+        dot(c,sd*25,-106+w,5.5,'#f1c9a0');
+      }
+      dot(c,0,-97,12,'#e0b48a');
+      rr(c,-14,-116,28,13,4);c.fillStyle='#0f172a';c.fill();
+      c.restore();
+    }
+    function drawDog(c,x,y,s,ph){
+      c.save();c.translate(x,y);c.scale(s,s);
+      const bob=-Math.abs(Math.sin(ph))*5;
+      for(const sd of [-1,1]){
+        const p=Math.sin(ph+(sd>0?Math.PI*.6:0)),lift=Math.max(0,p)*10;
+        ln_(c,sd*7,-14+bob,sd*8,-3-lift,'#92400e',6);
+      }
+      c.translate(0,bob);
+      c.fillStyle='#b45309';c.beginPath();c.ellipse(0,-22,16,11,0,0,Math.PI*2);c.fill();
+      dot(c,0,-36,9.5,'#b45309');
+      c.restore();
+    }
+
+    function chDraw(cv){
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const W=cv.clientWidth,H=cv.clientHeight;
+      if(!W||!H)return;
+      const pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+      if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+      const c=cv.getContext('2d');
+      c.setTransform(dpr,0,0,dpr,0,0);
+      c.clearRect(0,0,W,H);
+      const hor=H*.3,span=H-hor,cx=W/2,lw=W*.17,ZF=26,ZN=.3;
+      const pt=(x,h,z)=>[cx+x*lw/z,hor+span*(1-h)/z];
+      const poly=(a,f)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=f;c.fill();};
+      const mod=(a,b)=>((a%b)+b)%b;
+      c.save();
+      if(sc.shake>0)c.translate((Math.random()-.5)*sc.shake*14,(Math.random()-.5)*sc.shake*14);
+
+      let gr=c.createLinearGradient(0,0,0,hor);
+      gr.addColorStop(0,'#120b34');gr.addColorStop(.6,'#4b2a7a');gr.addColorStop(1,'#f08a5d');
+      c.fillStyle=gr;c.fillRect(-20,-20,W+40,hor+20);
+      c.fillStyle='#1b1240';
+      sc.city.forEach(b=>c.fillRect(b.x*W,hor-b.h*H,b.w*W,b.h*H+1));
+      c.fillStyle='#1f2430';c.fillRect(-20,hor,W+40,span+20);
+      poly([pt(-2,0,ZN),pt(-2,0,ZF),pt(2,0,ZF),pt(2,0,ZN)],'#343a48');
+      poly([pt(-1.6,0,ZN),pt(-1.6,0,ZF),pt(1.6,0,ZF),pt(1.6,0,ZN)],'#262b36');
+      for(let i=0;i<34;i++){
+        const z=ZN+mod(i*.7-sc.off,23.8);
+        poly([pt(-1.5,0,z),pt(1.5,0,z),pt(1.5,0,z+.2),pt(-1.5,0,z+.2)],'#6b4f3a');
+      }
+      for(const l of [-1,0,1])for(const s of [-.28,.28]){
+        const x=l+s;
+        poly([pt(x-.03,0,ZN),pt(x-.03,0,ZF),pt(x+.03,0,ZF),pt(x+.03,0,ZN)],'#b6c2d1');
+      }
+      const g=Math.max(0,sc.g-sc.lunge*.18);
+      const zr=2+.5*g,zp=zr-(zr-1.1)*g,zd=zp+(zr-zp)*.5;
+      const ground=z=>hor+span/z,sUnit=z=>.62*span/z/100;
+      const items=[];
+      sc.coins.forEach(k=>items.push({z:k.z,f:()=>{
+        const p=pt(k.lane,.16,k.z),r=.1*lw/k.z,w=Math.max(.25,Math.abs(Math.cos(sc.t*7+k.z*3)));
+        c.fillStyle='#fbbf24';c.beginPath();c.ellipse(p[0],p[1],r*w,r,0,0,Math.PI*2);c.fill();
+      }}));
+      const still=sc.speed<.4,lost=(ch.phase==='caught'||(ch.phase==='over'&&!ch.win)),cheer=(ch.phase==='escaping'||(ch.phase==='over'&&ch.win));
+      const rX=cx+sc.runX*lw/zr,rGY=ground(zr),rS=sUnit(zr);
+      const jp=Math.sin(Math.PI*sc.jump)*.2*span/zr;
+      items.push({z:zr,f:()=>{
+        drawRunner(c,rX,rGY-jp,rS,sc.ph,{still:still&&!cheer,tilt:lost?Math.min(.4,sc.caught*.5):0,up:lost||cheer});
+      }});
+      const dX=cx+((sc.runX+sc.pX)/2+.3*(1-g))*lw/zd,dGY=ground(zd),dS=sUnit(zd);
+      items.push({z:zd-.0001,f:()=>drawDog(c,dX,dGY,dS,sc.ph*1.5+1)});
+      const iX=cx+(sc.pX-.3*(1-g))*lw/zp,iGY=ground(zp),iS=sUnit(zp)*1.1;
+      items.push({z:zp-.0002,f:()=>drawInspector(c,iX,iGY,iS,sc.ph*1.05+.8)});
+      items.sort((a,b)=>b.z-a.z).forEach(it=>it.f());
+
+      sc.floats.forEach(f=>{
+        c.save();c.globalAlpha=Math.max(0,Math.min(1,f.life));
+        c.font=`800 ${Math.round(Math.max(14,W*.035))}px system-ui,sans-serif`;c.textAlign='center';
+        const fy=rGY-jp-112*rS-f.dy;
+        c.fillStyle=f.col;c.fillText(f.t,rX,fy);c.restore();
+      });
+      c.restore();
+      if(sc.flash>0){c.fillStyle=`rgba(220,38,38,${Math.min(1,sc.flash)*.38})`;c.fillRect(0,0,W,H);}
+      const d=document.getElementById('dngfill');
+      if(d){const gg=Math.max(0,Math.min(1,sc.g));d.style.width=((1-gg)*100)+'%';d.style.background=`hsl(${Math.round(gg*120)},85%,50%)`;}
+    }
+
+    function chNewLane(){const o=[-1,0,1].filter(l=>l!==sc.lane);sc.lane=o[Math.floor(Math.random()*o.length)];}
+    function chStep(dt){
+      sc.t+=dt;
+      let tgt=5;
+      if(ch.phase==='play')tgt=7+Math.min(ch.streak,10)*.45;
+      else if(ch.phase==='caught'||(ch.phase==='over'&&!ch.win))tgt=0;
+      else if(ch.phase==='escaping')tgt=15;
+      else if(ch.phase==='over')tgt=8;
+      sc.boost=Math.max(0,sc.boost-dt*1.4);
+      const want=tgt>0?tgt+sc.boost*8:0;
+      sc.speed+=(want-sc.speed)*Math.min(1,dt*(want===0?5:3));
+      if(want===0&&sc.speed<.05)sc.speed=0;
+      sc.off+=sc.speed*dt;
+      if(sc.speed>.2)sc.ph+=dt*(5+sc.speed*1.1);
+      sc.g+=(sc.gT-sc.g)*Math.min(1,dt*(sc.gT<sc.g?10:2.2));
+      sc.lunge=Math.max(0,sc.lunge-dt*2.2);
+      sc.shake=Math.max(0,sc.shake-dt*1.6);
+      sc.flash=Math.max(0,sc.flash-dt*2.6);
+      sc.runX+=(sc.lane-sc.runX)*Math.min(1,dt*9);
+      sc.pX+=(sc.runX-sc.pX)*Math.min(1,dt*4);
+      if(sc.jump>0){sc.jump+=dt/.6;if(sc.jump>=1)sc.jump=0;}
+      if(ch.phase==='setup'||(ch.phase==='over'&&ch.win)){
+        sc.laneT+=dt;if(sc.laneT>2.4){sc.laneT=0;chNewLane();sc.jump=sc.jump||.001;}
+      }
+      sc.coinCool-=dt;
+      const zr=2+.5*Math.max(0,sc.g);
+      for(let i=sc.coins.length-1;i>=0;i--){
+        const k=sc.coins[i];
+        k.z-=sc.speed*dt;k.lane+=(sc.runX-k.lane)*Math.min(1,dt*5);
+        if(k.z<zr+.25){sc.coins.splice(i,1);if(sc.coinCool<=0){sfx('coin');sc.coinCool=.07;}}
+        else if(k.z<.4)sc.coins.splice(i,1);
+      }
+      for(let i=sc.floats.length-1;i>=0;i--){
+        const f=sc.floats[i];f.dy+=40*dt;f.life-=dt*1.1;
+        if(f.life<=0)sc.floats.splice(i,1);
+      }
+      if(ch.phase==='caught'){sc.caught+=dt;if(sc.caught>1.6){ch.phase='over';ch.overAt=performance.now();chRefresh();}}
+      else if(ch.phase==='escaping'){sc.win+=dt;if(sc.win>1.5){ch.phase='over';ch.overAt=performance.now();chRefresh();}}
+    }
+    function chLoop(now){
+      sc.raf=0;
+      const cv=document.getElementById('cv');
+      if(mode!=='chase'||!cv)return;
+      const dt=Math.min(.05,(now-(sc.last||now))/1000);sc.last=now;
+      chStep(dt);chDraw(cv);
+      sc.raf=requestAnimationFrame(chLoop);
+    }
+    function chEnsureLoop(){if(!sc.raf){sc.last=0;sc.raf=requestAnimationFrame(chLoop);}}
+
+    function rChase(){
+      view.innerHTML=`<div class="meta"><span>🏃 Type the English word before the inspector catches you!</span>
+        <span class="tg"><button id="sfxBtn" data-act="sfx" aria-pressed="${P.sfx}">🔔 SFX</button><button id="autoBtn" data-act="auto" aria-pressed="${P.auto}">🗣 Auto-speak</button></span></div>
+      <div class="stage"><canvas id="cv"></canvas><div id="hud"></div><div id="ov"></div></div>
+      <div class="panel center" id="chp"></div>`;
+      chRefresh();chEnsureLoop();
+    }
+    function chHud(){
+      return `<div class="hl">${'❤️'.repeat(Math.max(0,ch.lives))}${'🖤'.repeat(Math.max(0,3-ch.lives))}</div>
+      <div class="dng"><small>DANGER</small><i><b id="dngfill"></b></i></div>
+      <div class="hr">⭐ ${ch.score}<br>🪙 ${ch.coins}</div>`;
+    }
+    function chPanel(){
+      if(ch.phase==='setup'){
+        const o=(v,t)=>`<option value="${v}" ${chLen===v?'selected':''}>${t}</option>`;
+        return `<h2 style="font-size:20px;font-weight:800">🏃 Chase Mode</h2>
+        <p>Type the English word and press Enter. <b>3 mistakes and you're caught!</b></p>
+        <label>Words per run <select id="chlen">${o('10','10')}${o('20','20')}${o('all','All ('+deck.length+')')}</select></label>
+        <div class="row"><button class="primary" data-act="chstart">Start run ↵</button></div>`;
+      }
+      if(ch.phase==='over'){
+        const acc=ch.first?Math.round(ch.firstOk/ch.first*100):0;
+        return `<h2 style="font-size:22px;font-weight:800">${ch.win?'🎉 You escaped!':'🚨 CAUGHT! Game Over'}</h2>
+        <div class="grid"><div><b>${ch.score}</b>Score</div><div><b>${ch.coins}</b>Coins</div><div><b>${ch.done}/${ch.queue.length}</b>Survived</div><div><b>${acc}%</b>Accuracy</div></div>
+        <div class="row"><button class="primary" data-act="chstart">▶ Play Again ↵</button><button data-act="chmenu">Menu</button></div>`;
+      }
+      if(ch.phase==='escaping')return '<h2>🎉 Run complete!</h2><p>You escaped the inspector!</p>';
+      const total=ch.queue.length,w=WORDS[ch.queue[Math.min(ch.qi,total-1)]],live=ch.phase==='play',learn=ch.state==='learn';
+      let fb='';
+      if(ch.phase==='caught')fb=`<div class="fb badbox">✗ <b>Caught!</b> Correct answer: <b class="exp">${esc(w.en)}</b>${ch.diff}</div>`;
+      else if(learn)fb=`<div class="fb badbox">✗ <b>Mistake!</b> Correct answer: <b class="exp">${esc(w.en)}</b><br><small>Retype it to keep running ↵</small>${ch.diff}</div>`;
+      return `<div class="meta"><span>Word ${Math.min(ch.qi+1,total)} / ${total}</span><span class="tag">${esc(CATS[w.cat])}</span></div>
+      <div class="lang">RU</div><div class="mean">${esc(w.ru)}</div><div class="lang">UZ</div><div class="mean">${esc(w.uz)}</div>
+      ${live?'<div class="row"><button data-act="listen">🔊 Listen</button></div>':''}
+      ${live?`<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${learn?'Retype the correct answer':'Type the English word, press Enter'}">`:''}
+      ${fb}
+      ${live?`<div class="row"><button class="primary" data-act="chsubmit">${learn?'Retype ↵':'Run! ↵'}</button></div>`:''}`;
+    }
+    function chRefresh(){
+      const hud=$('#hud'),ov=$('#ov'),p=$('#chp');
+      if(!hud||!ov||!p)return;
+      hud.innerHTML=chHud();
+      let o='';
+      if(ch.phase==='setup')o='<div class="ovbox"><div class="ovt">🏃 CHASE MODE</div><div>Don\'t get caught!</div></div>';
+      else if(ch.phase==='over')o=ch.win
+        ?`<div class="ovbox good"><div class="ovt">🎉 ESCAPED!</div><div>Score ${ch.score}</div></div>`
+        :`<div class="ovbox bad"><div class="ovt">🚨 CAUGHT!</div><div>Game Over · Score ${ch.score}</div></div>`;
+      ov.innerHTML=o;ov.style.display=o?'flex':'none';
+      p.innerHTML=chPanel();
+      if(mode==='chase'&&ch.phase==='play'){const a=$('#ans');if(a&&document.activeElement!==a)a.focus();}
+    }
+    function chStartRun(ids){
+      ac();
+      const pool=shuffle(ids&&ids.length?ids:deck.slice());
+      const cnt=(ids&&ids.length)||chLen==='all'?pool.length:Math.min(+chLen,pool.length);
+      ch=Object.assign(newCh(),{phase:'play',queue:pool.slice(0,cnt)});
+      sc.coins.length=0;sc.floats.length=0;sc.caught=0;sc.win=0;sc.boost=.8;sc.g=Math.max(sc.g,.3);sc.gT=GAP[3];
+      sfx('start');chRefresh();
+    }
+    function chAdvance(){
+      ch.done++;ch.qi++;ch.state='ask';ch.diff='';
+      if(ch.qi>=ch.queue.length){ch.phase='escaping';sc.win=0;sc.boost=1.5;sc.gT=1;ch.win=true;sfx('win');}
+      chRefresh();
+    }
+    function chSubmit(){
+      if(ch.phase!=='play')return;
+      const a=$('#ans');if(!a)return;
+      const val=a.value;if(!val.trim())return;
+      ac();
+      const id=ch.queue[ch.qi],w=WORDS[id];
+      const ok=norm(val)===norm(w.en);
+      if(ch.state==='ask'){
+        ch.first++;
+        if(ok){
+          ch.firstOk++;ch.streak++;if(ch.streak>ch.best)ch.best=ch.streak;
+          const pts=10+Math.min(ch.streak-1,10)*2,gain=3+(ch.streak>=5?2:0);
+          ch.score+=pts;ch.coins+=gain;mark(id,true);sfx('ok');if(P.auto)speak(w.en);
+          sc.boost=1;sc.gT=Math.min(.97,Math.min(sc.gT+.05,GAP[ch.lives]+.14));
+          chNewLane();sc.jump=.001;
+          for(let i=0;i<gain;i++)sc.coins.push({lane:sc.lane,z:7+i*.55});
+          sc.floats.push({t:'+'+pts,dy:0,life:1,col:'#fde047'});
+          chAdvance();
+        }else{
+          ch.lives=Math.max(0,ch.lives-1);ch.streak=0;mark(w.id,false);
+          ch.diff=diffHTML(val,baseEn(w.en));sc.flash=1;sc.shake=.5;sc.lunge=1;sc.boost=0;sc.gT=GAP[ch.lives];
+          sfx('bad');if(P.auto)speak(w.en);
+          if(ch.lives<=0){ch.phase='caught';sc.caught=0;sc.gT=0;ch.win=false;sfx('caught');}
+          else ch.state='learn';
+          chRefresh();
+        }
+      }else{
+        if(ok){if(P.auto)speak(w.en);sfx('ok2');chAdvance();}
+        else{ch.diff=diffHTML(val,baseEn(w.en));sfx('bad2');chRefresh();}
+      }
+    }
+
+    let resetTimer=0;
+    function doReset(){
+      const b=$('#resetBtn');
+      if(!resetTimer){
+        b.textContent='Click again to confirm';
+        resetTimer=setTimeout(()=>{resetTimer=0;b.textContent='Reset progress';},3000);
+      }else{
+        clearTimeout(resetTimer);resetTimer=0;b.textContent='Reset progress';
+        P.mastered={};P.missed={};P.streak=0;P.best=0;P.chaseBest=0;P.done={};save();
+        filter='all';partsDraft=null;buildDeck();resetStates();updateStats();render();renderParts();toast('Progress reset');
+      }
+    }
+    function act(a,el){
+      switch(a){
+        case 'mode':mode=el.dataset.m;render();break;
+        case 'shuffle':deck=shuffle(deck);resetStates();render();toast('Shuffled');break;
+        case 'listen':speakCurrent();break;
+        case 'slow':P.slow=!P.slow;save();syncSlow();break;
+        case 'reset':doReset();break;
+        case 'flip':if(mode==='flash'&&deck.length){fc.flip=!fc.flip;const c=$('#card');if(c)c.classList.toggle('flipped',fc.flip);}break;
+        case 'fprev':fcGo(-1);break;
+        case 'fnext':fcGo(1);break;
+        case 'know':case 'review':mark(deck[fc.i],a==='know');fcGo(1);break;
+        case 'tprev':tyGo(-1);break;
+        case 'tnext':tyGo(1);break;
+        case 'check':tyEnter();break;
+        case 'hint':tyHint();break;
+        case 'reveal':tyReveal();break;
+        case 'qstart':qStart(deck.slice(),false);break;
+        case 'pick':pick(+el.dataset.k);break;
+        case 'qnext':qNext();break;
+        case 'qnew':qz.phase='setup';render();break;
+        case 'qmissed':qStart(qz.missed.slice(),true);break;
+        case 'say':speak(WORDS[+el.dataset.id].en);break;
+        case 'sfx':{P.sfx=!P.sfx;save();ac();const b=$('#sfxBtn');if(b)b.setAttribute('aria-pressed',String(P.sfx));break;}
+        case 'auto':{P.auto=!P.auto;save();const b=$('#autoBtn');if(b)b.setAttribute('aria-pressed',String(P.auto));break;}
+        case 'chstart':chStartRun();break;
+        case 'chmenu':ch=newCh();sc.gT=.85;chRefresh();break;
+        case 'chsubmit':chSubmit();break;
+        case 'parts':partsOpen=!partsOpen;renderParts();break;
+        case 'pclose':partsOpen=false;renderParts();break;
+        case 'pdec':partsDraft=Math.max(2,(partsDraft||2)-1);renderParts();break;
+        case 'pinc':{const max=Math.floor(baseIds().length/MIN_PART);partsDraft=Math.min(max,(partsDraft||2)+1);renderParts();break;}
+        case 'papply':{
+          const max=Math.floor(baseIds().length/MIN_PART);
+          if(!isStatic(filter)||max<2||!partsDraft)break;
+          P.split[filter]={n:Math.min(partsDraft,max),i:0};save();
+          applySplitChange();toast(`${P.split[filter].n} ta qismga bo'lindi`);break;
+        }
+        case 'part':{const sp=curSplit();if(!sp)break;P.split[filter].i=+el.dataset.j;save();applySplitChange();break;}
+        case 'partoff':delete P.split[filter];save();partsDraft=null;applySplitChange();toast('Butun mavzu tanlandi');break;
+        case 'partlearn':mode='learn';partsOpen=false;ln=newLn();lnStart();renderParts();break;
+        case 'lstart':lnStart();break;
+        case 'lflip':lnFlip();break;
+        case 'lrate':lnRate(+el.dataset.r);break;
+        case 'lnextpart':lnNextPart();break;
+        case 'lrestart':lnStart();break;
+        case 'lhard':lnStart(ln.ids.filter(id=>ln.st[id].fails>0));break;
+        case 'lmenu':ln=newLn();render();break;
+      }
+    }
+
+    document.getElementById('vocab-app').addEventListener('click',e=>{
+      const el=e.target.closest('[data-act]');if(!el)return;
+      act(el.dataset.act,el);
+      if(el.tagName==='BUTTON')el.blur();
+    });
+    document.getElementById('vocab-app').addEventListener('change',e=>{
+      const t=e.target;
+      if(t.id==='filter'){filter=t.value;partsDraft=null;buildDeck();resetStates();render();renderParts();}
+      else if(t.id==='accent'){P.accent=t.value;P.voice='';save();fillVoices();}
+      else if(t.id==='voice'){P.voice=t.value;save();}
+      else if(t.id==='qdir')qz.dir=t.value;
+      else if(t.id==='qlen')qz.len=t.value;
+      else if(t.id==='chlen')chLen=t.value;
+      else if(t.id==='lndir'){P.lnDir=t.value;save();}
+      else if(t.id==='lnskip'){P.lnSkip=t.checked;save();}
+    });
+    document.addEventListener('keydown',e=>{
+      if(currentMainTab!=='vocab')return;
+      if(e.ctrlKey||e.metaKey)return;
+      const t=e.target,k=e.key;
+      if(t.id==='ans'){
+        if(k==='Enter'){e.preventDefault();if(mode==='chase')chSubmit();else tyEnter();}
+        else if(e.altKey&&e.code==='KeyR'){e.preventDefault();speakCurrent();}
+        return;
+      }
+      const tag=t.tagName;
+      if(tag==='SELECT'||tag==='TEXTAREA'||tag==='INPUT')return;
+      if(k==='r'||k==='R'){speakCurrent();return;}
+      if(!deck.length)return;
+      if(mode==='flash'){
+        if(k===' '){e.preventDefault();act('flip');}
+        else if(k==='ArrowRight'||k==='Enter'){e.preventDefault();fcGo(1);}
+        else if(k==='ArrowLeft'){e.preventDefault();fcGo(-1);}
+        else if(k==='ArrowUp'){e.preventDefault();act('know');}
+        else if(k==='ArrowDown'){e.preventDefault();act('review');}
+      }else if(mode==='learn'){
+        if(ln.phase==='setup'){if(k==='Enter'){e.preventDefault();lnStart();}}
+        else if(ln.phase==='run'){
+          if(k===' '||k==='Enter'){e.preventDefault();lnFlip();}
+          else if(k==='1'){e.preventDefault();lnRate(1);}
+          else if(k==='2'){e.preventDefault();lnRate(2);}
+          else if(k==='3'){e.preventDefault();lnRate(3);}
+        }
+      }else if(mode==='quiz'&&qz.phase==='q'){
+        if(k>='1'&&k<='4')pick(+k-1);
+        else if(k==='Enter'||k==='ArrowRight'){e.preventDefault();qNext();}
+      }
+    });
+
+    $('#accent').value=P.accent;
+    syncSlow();buildDeck();resetStates();updateStats();loadVoices();
+    if(synth)synth.onvoiceschanged=loadVoices;
+    render();renderParts();
+    })();
+
+    // Initialize Page
+    renderCoursesAndBranches();
+    renderGrammarTopics();
+    syncAdminUI();
+    const savedStu = localStorage.getItem('umu_student_name');
+    if (savedStu) document.getElementById('auth-btn-label').textContent = savedStu.split(' ')[0];
+    lucide.createIcons();
+    </script>
+</body>
+</html>

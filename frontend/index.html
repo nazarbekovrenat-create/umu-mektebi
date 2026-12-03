@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMU Mektebi — Raqamli Ta'lim Platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/vocab.js"></script>
+</head>
+<body class="bg-[#FDF8F3] text-slate-800 antialiased selection:bg-orange-200">
+
+  <!-- TOP NAVBAR (Oddiy foydalanuvchilar uchun Admin Panel tugmasi UMUMAN YO'Q) -->
+  <header class="sticky top-0 z-40 bg-[#FDF8F3]/90 backdrop-blur border-b border-orange-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#top" onclick="showTab('all')" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#FF7A00] flex items-center justify-center shadow-lg shadow-orange-500/30 p-1.5">
+          <svg viewBox="0 0 100 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 16C36 9 64 9 88 16C88 58 75 84 50 102C25 84 12 58 12 16Z" fill="#FFFFFF"/>
+            <polygon points="50,15 80,25 50,34 20,25" fill="#FF7A00"/>
+            <path d="M35 30V36C35 39 42 41 50 41C58 41 65 39 65 36V30L50 35L35 30Z" fill="#FF7A00"/>
+            <line x1="25" y1="26" x2="25" y2="37" stroke="#FF7A00" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M21 31C26 42 38 45 50 45C62 45 74 42 79 31C79 44 68 52 50 52C32 52 21 44 21 31Z" fill="#FF7A00"/>
+            <circle cx="37" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+            <circle cx="37" cy="59" r="4" fill="#FF7A00"/>
+            <circle cx="63" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+            <circle cx="63" cy="59" r="4" fill="#FF7A00"/>
+            <polygon points="46,56 54,56 50,70" fill="#FF7A00"/>
+            <path d="M22 56C21 67 24 76 30 82L33 67C28 64 25 60 22 56Z" fill="#FF7A00"/>
+            <path d="M35 72L33 85L39 89L41 74L35 72Z" fill="#FF7A00"/>
+            <path d="M78 56C79 67 76 76 70 82L67 67C72 64 75 60 78 56Z" fill="#FF7A00"/>
+            <path d="M65 72L67 85L61 89L59 74L65 72Z" fill="#FF7A00"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-black text-slate-900 leading-none tracking-tight">UMU <span class="text-orange-500">MEKTEBI</span></div>
+          <div data-i18n="brand_sub" class="text-[10px] font-bold tracking-wider text-slate-400 mt-0.5">NUKUS • QORAQALPOG'ISTON</div>
+        </div>
+      </a>
+
+      <!-- Center Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-orange-100 shadow-xs">
+        <button type="button" data-tab="all" onclick="showTab('all')" data-i18n="nav_home" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">Asosiy & Kurslar</button>
+        <button type="button" data-tab="subsidy" onclick="showTab('subsidy')" data-i18n="nav_subsidy" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">2+6 Subsidiya</button>
+        <button type="button" data-tab="grammar" onclick="showTab('grammar')" data-i18n="nav_grammar" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">Grammatika</button>
+        <button type="button" data-tab="vocab" onclick="showTab('vocab')" data-i18n="nav_vocab" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">Lug'at</button>
+        <button type="button" data-tab="branches" onclick="showTab('branches')" data-i18n="nav_branches" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900">Filiallar</button>
+      </nav>
+
+      <!-- Right: Language Switcher + Social + Auth -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-white border border-orange-100 rounded-xl p-1">
+          <button type="button" data-lang="uz" onclick="changeLang('uz')" class="lang-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white">O'Z</button>
+          <button type="button" data-lang="qq" onclick="changeLang('qq')" class="lang-pill px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600">QQ</button>
+          <button type="button" data-lang="ru" onclick="changeLang('ru')" class="lang-pill px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600">RU</button>
+          <button type="button" data-lang="en" onclick="changeLang('en')" class="lang-pill px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600">EN</button>
+        </div>
+
+        <a href="https://t.me/umu_mektebii" target="_blank" rel="noopener" title="Telegram"
+           class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-50 text-sky-600 hover:bg-sky-100 border border-sky-100">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.92 9.04c-.14.64-.52.8-1.06.5l-2.92-2.15-1.41 1.36c-.16.16-.29.29-.59.29l.21-2.98 5.42-4.9c.24-.21-.05-.33-.37-.12l-6.7 4.22-2.88-.9c-.63-.2-.64-.63.13-.93l11.26-4.34c.52-.19.98.13.83.91z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/umu_mektebi/" target="_blank" rel="noopener" title="Instagram"
+           class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-pink-50 text-pink-600 hover:bg-pink-100 border border-pink-100">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85 0 3.2-.01 3.58-.07 4.85-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07-3.2 0-3.58-.01-4.85-.07-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.65-.07-4.85 0-3.2.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.7.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84zM12 16a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm6.41-11.85a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44z"/></svg>
+        </a>
+
+        <button type="button" id="auth-btn" onclick="handleAuthBtn()"
+          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+          <span>👤</span><span id="auth-btn-label" data-i18n="btn_login">Kirish</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="lg:hidden flex overflow-x-auto gap-1.5 px-4 pb-2.5">
+      <button type="button" data-tab="all" onclick="showTab('all')" data-i18n="nav_home" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white">Asosiy & Kurslar</button>
+      <button type="button" data-tab="subsidy" onclick="showTab('subsidy')" data-i18n="nav_subsidy" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600">2+6 Subsidiya</button>
+      <button type="button" data-tab="grammar" onclick="showTab('grammar')" data-i18n="nav_grammar" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600">Grammatika</button>
+      <button type="button" data-tab="vocab" onclick="showTab('vocab')" data-i18n="nav_vocab" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600">Lug'at</button>
+      <button type="button" data-tab="branches" onclick="showTab('branches')" data-i18n="nav_branches" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600">Filiallar</button>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-16">
+
+    <!-- 1. HERO + COURSES -->
+    <section id="sec-home" class="space-y-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div data-i18n="hero_badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/80 text-orange-700 text-xs font-bold">
+            UMU Mektebi O'quvchilari uchun Raqamli Ta'lim Platformasi
+          </div>
+          <h1 class="text-4xl sm:text-5xl font-black text-slate-900 leading-tight">
+            <span data-i18n="hero_title_1">Lug'at yodlang,</span><br />
+            <span data-i18n="hero_title_2" class="text-orange-500">grammatikani oson o'rganing!</span>
+          </h1>
+          <p data-i18n="hero_desc" class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Nukus shahri va Qoraqalpog'iston filiallarimiz o'quvchilari uchun maxsus yaratilgan interaktiv o'quv portal: A1–C1 tayyor lug'atlar, o'yinli trenajyorlar va grammatika darslari.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="showTab('vocab')" data-i18n="hero_btn_vocab" class="px-6 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm">
+              Lug'at yodlashni boshlash
+            </button>
+            <button type="button" onclick="showTab('grammar')" data-i18n="hero_btn_grammar" class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">
+              Grammatika mavzulari
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-orange-100 max-w-lg">
+            <div>
+              <div class="text-2xl font-black text-slate-900">7+</div>
+              <div data-i18n="stat_branches" class="text-xs text-slate-500">Nukus & Qanliko'l filiallari</div>
+            </div>
+            <div>
+              <div id="stat-total-words" class="text-2xl font-black text-orange-500">1300+</div>
+              <div data-i18n="stat_words" class="text-xs text-slate-500">Interaktiv lug'at bazasi</div>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-slate-900">IELTS 7.5+</div>
+              <div data-i18n="stat_ielts" class="text-xs text-slate-500">Yuqori natijalar</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl p-8 text-white shadow-xl text-center space-y-5">
+            <div class="w-24 h-24 mx-auto">
+              <svg viewBox="0 0 100 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 16C36 9 64 9 88 16C88 58 75 84 50 102C25 84 12 58 12 16Z" fill="#FFFFFF"/>
+                <polygon points="50,15 80,25 50,34 20,25" fill="#FF7A00"/>
+                <path d="M35 30V36C35 39 42 41 50 41C58 41 65 39 65 36V30L50 35L35 30Z" fill="#FF7A00"/>
+                <line x1="25" y1="26" x2="25" y2="37" stroke="#FF7A00" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M21 31C26 42 38 45 50 45C62 45 74 42 79 31C79 44 68 52 50 52C32 52 21 44 21 31Z" fill="#FF7A00"/>
+                <circle cx="37" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                <circle cx="37" cy="59" r="4" fill="#FF7A00"/>
+                <circle cx="63" cy="59" r="11" stroke="#FF7A00" stroke-width="4.5" fill="#FFFFFF"/>
+                <circle cx="63" cy="59" r="4" fill="#FF7A00"/>
+                <polygon points="46,56 54,56 50,70" fill="#FF7A00"/>
+                <path d="M22 56C21 67 24 76 30 82L33 67C28 64 25 60 22 56Z" fill="#FF7A00"/>
+                <path d="M35 72L33 85L39 89L41 74L35 72Z" fill="#FF7A00"/>
+                <path d="M78 56C79 67 76 76 70 82L67 67C72 64 75 60 78 56Z" fill="#FF7A00"/>
+                <path d="M65 72L67 85L61 89L59 74L65 72Z" fill="#FF7A00"/>
+              </svg>
+            </div>
+            <div data-i18n="card_tag" class="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold tracking-wider">SIZNING IMKONIYATLARINGIZ ORAYI</div>
+            <h2 class="text-2xl font-black tracking-wide">UMU MEKTEBI</h2>
+            <p data-i18n="card_desc" class="text-sm text-orange-50 leading-relaxed">
+              Flashcards, Learn, Typing, Quiz va Chase o'yin rejimlari orqali har kuni yangi so'zlarni mustahkamlang.
+            </p>
+            <a href="https://t.me/umu_mektebii" target="_blank" rel="noopener" data-i18n="card_cta"
+               class="block w-full py-3.5 rounded-2xl bg-white text-orange-600 font-extrabold text-sm hover:bg-orange-50 transition">
+              Telegram kanalga o'tish →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courses Grid -->
+      <div class="space-y-6">
+        <div class="text-center">
+          <div data-i18n="courses_tag" class="text-xs font-extrabold text-orange-500 tracking-wider uppercase">TA'LIM DASTURLARI</div>
+          <h2 data-i18n="courses_title" class="text-3xl font-black text-slate-900 mt-1">O'quv yo'nalishlarimiz</h2>
+          <p data-i18n="courses_sub" class="text-sm text-slate-500 mt-1">Har bir yosh va daraja uchun moslashtirilgan zamonaviy dasturlar</p>
+        </div>
+        <div id="courses-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 2. "2+6" STATE SUBSIDY PROGRAM -->
+    <section id="sec-subsidy" class="bg-white rounded-3xl border border-orange-100 p-6 sm:p-10 shadow-sm space-y-8">
+      <div class="max-w-3xl space-y-3">
+        <span data-i18n="sub_badge" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+          DAVLAT SUBSIDIYASI DASTURI • VM 632-SON QAROR
+        </span>
+        <h2 data-i18n="sub_title" class="text-2xl sm:text-3xl font-black text-slate-900">
+          «2+6» Dasturi — Xorijiy tillarni davlat subsidiyasi bilan o'rganing!
+        </h2>
+        <p data-i18n="sub_intro" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          «2+6» dasturi — O'zbekistonda 14–30 yoshdagi yoshlarning nodavlat o'quv markazlarida oflayn xorijiy tillarni o'rganish xarajatlarini davlat subsidiyasi orqali qoplash loyihasi. Dastlabki 2 oy o'qish pulini talabgor o'zi to'laydi, keyingi 6 oygacha davlat subsidiya ajratadi.
+        </p>
+      </div>
+
+      <!-- Key Facts -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-[#FDF8F3] border border-orange-100">
+          <div data-i18n="sub_law_t" class="text-xs font-extrabold text-orange-600 uppercase">Huquqiy asos</div>
+          <div data-i18n="sub_law_v" class="text-sm font-semibold text-slate-800 mt-1">Vazirlar Mahkamasining 2025-yil 8-oktabrdagi 632-son qarori (Lex.uz).</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF8F3] border border-orange-100">
+          <div data-i18n="sub_age_t" class="text-xs font-extrabold text-orange-600 uppercase">Ishtirokchilar</div>
+          <div data-i18n="sub_age_v" class="text-sm font-semibold text-slate-800 mt-1">14–30 yoshdagi yoshlar (bir nafarga faqat bitta xorijiy til uchun).</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF8F3] border border-orange-100">
+          <div data-i18n="sub_langs_t" class="text-xs font-extrabold text-orange-600 uppercase">O'rganiladigan tillar</div>
+          <div data-i18n="sub_langs_v" class="text-sm font-semibold text-slate-800 mt-1">Ingliz, nemis, fransuz, yapon, koreys va xitoy tillari.</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#FDF8F3] border border-orange-100">
+          <div data-i18n="sub_quota_t" class="text-xs font-extrabold text-orange-600 uppercase">Yillik qamrov</div>
+          <div data-i18n="sub_quota_v" class="text-sm font-semibold text-slate-800 mt-1">Har yili 20 ming nafargacha yoshlar qamrab olinadi.</div>
+        </div>
+      </div>
+
+      <!-- Conditions -->
+      <div class="p-6 rounded-2xl bg-slate-900 text-white space-y-3">
+        <h3 data-i18n="sub_cond_title" class="text-lg font-extrabold text-orange-400">Subsidiya miqdori va asosiy shartlari</h3>
+        <ul class="space-y-2 text-sm text-slate-200 list-disc pl-5">
+          <li data-i18n="sub_cond_1">Dasturda qatnashish uchun talabgorda tegishli xorijiy til bo'yicha kamida minimal darajadagi sertifikat bo'lishi kerak.</li>
+          <li data-i18n="sub_cond_2">Dastlabki 2 oylik to'lov o'z hisobidan amalga oshirilgach, elektron davomat asosida keyingi 6 oygacha har oy yakunida subsidiya to'lab beriladi.</li>
+          <li data-i18n="sub_cond_3">Subsidiya miqdori: Toshkent shahrida oyiga BHMning 2 baravarigacha, Qoraqalpog'iston Respublikasi va viloyatlarda belgilangan tartibda qoplanadi.</li>
+        </ul>
+      </div>
+
+      <!-- 5-Step Guide -->
+      <div class="space-y-4">
+        <h3 data-i18n="sub_guide_title" class="text-xl font-black text-slate-900">«2+6» aksiyasidan qanday foydalanish mumkin? (Yo'l-yo'riq)</h3>
+        <div class="grid md:grid-cols-5 gap-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+            <div data-i18n="sub_s1_t" class="text-xs font-extrabold text-orange-600">1-qadam: Talablarni tekshiring</div>
+            <p data-i18n="sub_s1_d" class="text-xs text-slate-600 leading-relaxed">Yoshingiz 14–30 oralig'ida ekanini va tanlangan til bo'yicha minimal darajadagi sertifikatingiz mavjudligini tekshiring.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+            <div data-i18n="sub_s2_t" class="text-xs font-extrabold text-orange-600">2-qadam: UMU Mektebi'ga murojaat qiling</div>
+            <p data-i18n="sub_s2_d" class="text-xs text-slate-600 leading-relaxed">Nukus yoki Qanliko'l filiallarimizdan biriga tashrif buyuring va oflayn guruhga ro'yxatdan o'ting.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+            <div data-i18n="sub_s3_t" class="text-xs font-extrabold text-orange-600">3-qadam: Shartnoma va 2 oylik to'lov</div>
+            <p data-i18n="sub_s3_d" class="text-xs text-slate-600 leading-relaxed">O'quv markazi bilan rasmiy shartnoma tuzing va dastlabki 2 oylik o'qish pulini o'z hisobingizdan to'lang.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+            <div data-i18n="sub_s4_t" class="text-xs font-extrabold text-orange-600">4-qadam: Darslarda faol qatnashing</div>
+            <p data-i18n="sub_s4_d" class="text-xs text-slate-600 leading-relaxed">Oflayn darslarga muntazam qatnashing — davomat elektron tizim orqali har oy tasdiqlanadi.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-1.5">
+            <div data-i18n="sub_s5_t" class="text-xs font-extrabold text-emerald-700">5-qadam: 6 oygacha davlat subsidiyasi</div>
+            <p data-i18n="sub_s5_d" class="text-xs text-slate-700 leading-relaxed">2 oy yakunlangach, keyingi 6 oygacha har oy oxirida o'qish xarajatlaringiz davlat subsidiyasi hisobidan qoplanadi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="https://t.me/umu_mektebii" target="_blank" rel="noopener" data-i18n="sub_cta_tg"
+           class="px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">
+          Telegram orqali maslahat olish
+        </a>
+        <button type="button" onclick="showTab('branches')" data-i18n="sub_cta_branch"
+           class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">
+          Filiallar manzilini ko'rish
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. VOCABULARY TRAINER -->
+    <section id="sec-vocab" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 data-i18n="vocab_title" class="text-2xl sm:text-3xl font-black text-slate-900">📚 UMU Vocab Trainer</h2>
+        <div id="vocab-stats-pill" class="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-orange-100 text-xs shadow-xs"></div>
+      </div>
+
+      <!-- Mode Tabs + Translation Language Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-mode="flashcards" onclick="VocabApp.setMode('flashcards')" class="vmode-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-orange-500 text-white shadow-sm">🗂 Flashcards</button>
+          <button type="button" data-mode="learn" onclick="VocabApp.setMode('learn')" class="vmode-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200">🎯 Learn</button>
+          <button type="button" data-mode="typing" onclick="VocabApp.setMode('typing')" class="vmode-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200">⌨️ Typing</button>
+          <button type="button" data-mode="quiz" onclick="VocabApp.setMode('quiz')" class="vmode-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200">📝 Quiz</button>
+          <button type="button" data-mode="chase" onclick="VocabApp.setMode('chase')" class="vmode-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200">🏃 Chase Game</button>
+        </div>
+
+        <!-- Translation Language Chooser (UZ / QQ / RU) -->
+        <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-orange-200">
+          <label for="vocab-tlang-select" data-i18n="vocab_trans_label" class="text-xs font-bold text-slate-600">Tarjima tili:</label>
+          <select id="vocab-tlang-select" onchange="VocabApp.setTransLang(this.value)" class="text-xs font-extrabold text-orange-600 bg-transparent outline-none cursor-pointer">
+            <option value="uz">O'zbekcha (UZ)</option>
+            <option value="qq">Qaraqalpaqsha (QQ)</option>
+            <option value="ru">Русский (RU)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <select id="vocab-cat-select" onchange="VocabApp.onFilterChange()" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold outline-none"></select>
+        <input id="vocab-search" type="search" oninput="VocabApp.onFilterChange()" data-i18n-ph="vocab_search_ph" placeholder="So'z qidirish (EN / UZ / QQ / RU)..."
+          class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none" />
+        <div class="flex gap-2">
+          <button type="button" onclick="VocabApp.shuffle()" data-i18n="vocab_shuffle" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:border-orange-300">🔀 Aralashtirish</button>
+          <button type="button" id="vocab-chunk-btn" onclick="VocabApp.toggleChunk()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:border-orange-300">✂️ Qismlarga bo'lish</button>
+        </div>
+        <select id="vocab-chunk-select" onchange="VocabApp.onChunkSelect(this.value)" class="hidden px-3.5 py-2.5 rounded-xl bg-orange-50 border border-orange-300 text-xs font-bold outline-none"></select>
+      </div>
+
+      <!-- Audio Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select onchange="VocabApp.setAccent(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
+          <option value="en-US">US English (en-US)</option>
+          <option value="en-GB">UK English (en-GB)</option>
+        </select>
+        <select onchange="VocabApp.setAutoVoice(this.value)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
+          <option value="manual">Manual voice</option>
+          <option value="auto">Auto voice</option>
+        </select>
+        <button type="button" id="vocab-slow-btn" onclick="VocabApp.toggleSlow()" data-i18n="vocab_slow" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold">🐢 0.75x Sekin</button>
+        <button type="button" onclick="VocabApp.speakCurrent()" data-i18n="vocab_listen" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600">🔊 Tinglash (R)</button>
+      </div>
+
+      <!-- Active Trainer Stage -->
+      <div id="vocab-stage"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span id="vocab-guest-banner" data-i18n="vocab_guest_note">Progressingiz saqlanib qolishi uchun tizimga kiring.</span>
+        <button type="button" onclick="VocabApp.resetProgress()" data-i18n="vocab_reset" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-rose-600">Progressni tozalash</button>
+      </div>
+    </section>
+
+    <!-- 4. GRAMMAR SECTION -->
+    <section id="sec-grammar" class="space-y-6">
+      <div>
+        <div data-i18n="gram_tag" class="text-xs font-extrabold text-orange-500 uppercase tracking-wider">INTERAKTIV QOIDALAR</div>
+        <h2 data-i18n="gram_title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Grammatika mavzulari</h2>
+        <p data-i18n="gram_sub" class="text-sm text-slate-500 mt-1">Qisqa formulalar, tarjima qilingan misollar va tezkor testlar</p>
+      </div>
+      <div id="grammar-grid" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- 5. BRANCHES SECTION -->
+    <section id="sec-branches" class="space-y-6">
+      <div>
+        <div data-i18n="br_tag" class="text-xs font-extrabold text-orange-500 uppercase tracking-wider">BIZNING MANZILLAR</div>
+        <h2 data-i18n="br_title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">UMU Mektebi filiallari</h2>
+        <p data-i18n="br_sub" class="text-sm text-slate-500 mt-1">Nukus shahri va Qanliko'l tumanidagi o'quv binolarimiz</p>
+      </div>
+      <div id="branches-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER WITH OFFICIAL TELEGRAM & INSTAGRAM -->
+  <footer class="bg-slate-900 text-slate-300 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-3 gap-8">
+      <div class="space-y-3">
+        <div class="text-xl font-black text-white">UMU <span class="text-orange-500">MEKTEBI</span></div>
+        <p data-i18n="ft_desc" class="text-sm text-slate-400 leading-relaxed">
+          Nukus shahri va Qoraqalpog'istondagi zamonaviy xorijiy tillar va aniq fanlar o'quv markazi.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div data-i18n="ft_social" class="text-sm font-extrabold text-white uppercase tracking-wider">Ijtimoiy tarmoqlarimiz:</div>
+        <div class="flex flex-col gap-2.5 text-sm">
+          <a href="https://t.me/umu_mektebii" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-semibold transition w-fit">
+            <span>✈️</span><span>Telegram: t.me/umu_mektebii</span>
+          </a>
+          <a href="https://www.instagram.com/umu_mektebi/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-pink-600 text-white font-semibold transition w-fit">
+            <span>📸</span><span>Instagram: @umu_mektebi</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div data-i18n="ft_links" class="text-sm font-extrabold text-white uppercase tracking-wider">Tezkor havolalar</div>
+        <div class="flex flex-col gap-2 text-sm text-slate-400">
+          <button type="button" onclick="showTab('all')" data-i18n="nav_home" class="text-left hover:text-white">Asosiy & Kurslar</button>
+          <button type="button" onclick="showTab('subsidy')" data-i18n="nav_subsidy" class="text-left hover:text-white">2+6 Subsidiya</button>
+          <button type="button" onclick="showTab('vocab')" data-i18n="nav_vocab" class="text-left hover:text-white">Lug'at</button>
+          <button type="button" onclick="showTab('branches')" data-i18n="nav_branches" class="text-left hover:text-white">Filiallar</button>
+        </div>
+      </div>
+    </div>
+    <div data-i18n="ft_rights" class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      © 2026 UMU Mektebi. Barcha huquqlar himoyalangan.
+    </div>
+  </footer>
+
+  <!-- GRAMMAR DETAIL MODAL -->
+  <div id="grammar-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl mx-auto my-8 p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="gm-level" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-700 text-xs font-bold"></span>
+          <h3 id="gm-title" class="text-2xl font-black text-slate-900 mt-2"></h3>
+        </div>
+        <button type="button" onclick="closeGrammarModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <div id="gm-formula" class="p-3.5 rounded-2xl bg-slate-900 text-orange-400 font-mono text-sm"></div>
+      <p id="gm-expl" class="text-sm text-slate-700 leading-relaxed"></p>
+      <div id="gm-examples" class="space-y-2"></div>
+      <div id="gm-quiz" class="space-y-3 pt-3 border-t border-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="auth_title" class="text-xl font-black text-slate-900">Shaxsiy kabinet</h3>
+        <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <div class="flex gap-2 p-1 bg-slate-100 rounded-2xl">
+        <button type="button" id="tab-login" onclick="setAuthMode('login')" data-i18n="auth_login_tab" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white shadow-xs">Kirish</button>
+        <button type="button" id="tab-register" onclick="setAuthMode('register')" data-i18n="auth_reg_tab" class="flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600">Ro'yxatdan o'tish</button>
+      </div>
+
+      <div id="auth-err" class="hidden p-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold"></div>
+
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3.5">
+        <div id="reg-only" class="hidden space-y-3.5">
+          <input name="first_name" maxlength="60" autocomplete="given-name" data-i18n-ph="auth_fname" placeholder="Ism"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-orange-500" />
+          <input name="last_name" maxlength="60" autocomplete="family-name" data-i18n-ph="auth_lname" placeholder="Familiya"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-orange-500" />
+        </div>
+        <input name="phone" required autocomplete="tel" data-i18n-ph="auth_phone" placeholder="Telefon (+998 90 123 45 67)"
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-orange-500" />
+        <input name="password" type="password" required maxlength="128" data-i18n-ph="auth_pass" placeholder="Parol (kamida 8 belgi, harf+raqam)"
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-orange-500" />
+        <button type="submit" id="auth-submit" data-i18n="auth_submit_login"
+          class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+          Tizimga kirish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.currentUser = null;
+    let authMode = 'login';
+    let coursesData = [];
+    let branchesData = [];
+    let grammarData = [];
+
+    function showTab(tab) {
+      const map = {
+        home: document.getElementById('sec-home'),
+        subsidy: document.getElementById('sec-subsidy'),
+        vocab: document.getElementById('sec-vocab'),
+        grammar: document.getElementById('sec-grammar'),
+        branches: document.getElementById('sec-branches'),
+      };
+      Object.entries(map).forEach(([k, el]) => {
+        if (!el) return;
+        if (tab === 'all' || tab === k) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const act = btn.dataset.tab === tab;
+        btn.className = act
+          ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white'
+          : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('umu_lang', lang);
+      applyTranslations();
+      renderDynamicSections();
+      VocabApp.refreshTexts();
+    }
+
+    function renderDynamicSections() {
+      const cg = document.getElementById('courses-grid');
+      if (cg) {
+        cg.innerHTML = coursesData.map(c => `
+          <div class="bg-white rounded-3xl border border-orange-100 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">${esc(tr(c.badge, currentLang))}</span>
+              <h3 class="text-lg font-extrabold text-slate-900">${esc(tr(c.title, currentLang))}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">${esc(tr(c.description, currentLang))}</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-slate-500">
+              <span>${esc(tr(c.level, currentLang))}</span>
+              <span class="text-orange-600">${esc(tr(c.duration, currentLang))}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const bg = document.getElementById('branches-grid');
+      if (bg) {
+        bg.innerHTML = branchesData.map(b => `
+          <div class="bg-white rounded-3xl border ${b.is_primary ? 'border-orange-400 ring-2 ring-orange-100' : 'border-orange-100'} p-6 shadow-xs space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full ${b.is_primary ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-700'} text-xs font-bold">${esc(tr(b.tag, currentLang))}</span>
+            <h3 class="text-lg font-extrabold text-slate-900">${esc(b.name)}</h3>
+            <p class="text-sm text-slate-600">📍 ${esc(b.address)}</p>
+            <div class="text-sm font-bold text-slate-800">📞 ${esc(b.phone || '')}</div>
+            <div class="text-xs text-slate-400">🕒 ${esc(t('br_hours'))} ${esc(b.hours)}</div>
+          </div>
+        `).join('');
+      }
+
+      const gg = document.getElementById('grammar-grid');
+      if (gg) {
+        gg.innerHTML = grammarData.map((g, idx) => `
+          <div class="bg-white rounded-3xl border border-orange-100 p-6 shadow-xs space-y-3">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${esc(g.level || 'A1')}</span>
+            <h3 class="text-lg font-extrabold text-slate-900">${esc(tr(g.title, currentLang))}</h3>
+            <div class="p-2.5 rounded-xl bg-slate-900 text-orange-400 font-mono text-xs">${esc(g.formula || '')}</div>
+            <p class="text-sm text-slate-600 line-clamp-2">${esc(tr(g.explanation, currentLang))}</p>
+            <button type="button" onclick="openGrammarModal(${idx})" class="text-xs font-extrabold text-orange-600 hover:underline">${esc(t('gram_open'))}</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openGrammarModal(idx) {
+      const g = grammarData[idx];
+      if (!g) return;
+      document.getElementById('gm-level').textContent = g.level || 'A1';
+      document.getElementById('gm-title').textContent = tr(g.title, currentLang);
+      document.getElementById('gm-formula').textContent = g.formula || '';
+      document.getElementById('gm-expl').textContent = tr(g.explanation, currentLang);
+
+      const exBox = document.getElementById('gm-examples');
+      const exList = Array.isArray(g.examples) ? g.examples : [];
+      exBox.innerHTML = `<div class="text-xs font-extrabold text-slate-500 uppercase">${esc(t('gram_examples'))}</div>`
+        + exList.map(e => `
+          <div class="p-3 rounded-xl bg-[#FDF8F3] border border-orange-100 text-sm">
+            <div class="font-bold text-slate-900">${esc(e.en)}</div>
+            <div class="text-slate-600 text-xs mt-0.5">${esc(e[currentLang] || e.uz || '')}</div>
+          </div>
+        `).join('');
+
+      const qBox = document.getElementById('gm-quiz');
+      const qList = Array.isArray(g.quiz) ? g.quiz : [];
+      qBox.innerHTML = `<div class="text-xs font-extrabold text-slate-500 uppercase">${esc(t('gram_quiz_title'))}</div>`
+        + qList.map((q, qi) => `
+          <div class="space-y-2">
+            <div class="text-sm font-bold text-slate-800">${qi + 1}. ${esc(q.q)}</div>
+            <div class="flex flex-wrap gap-2">
+              ${(q.opts || []).map((opt, oi) => `
+                <button type="button" onclick="checkGramOpt(this, ${oi === q.ans}, ${g.id})"
+                  class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold hover:border-orange-400">
+                  ${esc(opt)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+      document.getElementById('grammar-modal').classList.remove('hidden');
+    }
+
+    async function checkGramOpt(btn, ok, topicId) {
+      btn.classList.add(ok ? 'bg-emerald-100' : 'bg-rose-100', ok ? 'border-emerald-500' : 'border-rose-500');
+      if (ok && window.currentUser) {
+        try {
+          await api('/progress', { method: 'POST', body: { kind: 'grammar', ref_id: topicId, status: 'mastered', score: 100 } });
+        } catch {}
+      }
+    }
+
+    function closeGrammarModal() {
+      document.getElementById('grammar-modal').classList.add('hidden');
+    }
+
+    function updateAuthUI() {
+      const lbl = document.getElementById('auth-btn-label');
+      const banner = document.getElementById('vocab-guest-banner');
+      if (window.currentUser) {
+        lbl.textContent = `${window.currentUser.first_name} (${t('btn_logout')})`;
+        if (banner) banner.classList.add('hidden');
+      } else {
+        lbl.textContent = t('btn_login');
+        if (banner) banner.classList.remove('hidden');
+      }
+    }
+
+    async function handleAuthBtn() {
+      if (window.currentUser) {
+        await api('/auth/logout', { method: 'POST' });
+        window.currentUser = null;
+        updateAuthUI();
+      } else {
+        setAuthMode('login');
+        document.getElementById('auth-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('auth-err').classList.add('hidden');
+      document.getElementById('reg-only').classList.toggle('hidden', m !== 'register');
+      document.getElementById('tab-login').className = m === 'login' ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-white shadow-xs' : 'flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600';
+      document.getElementById('tab-register').className = m === 'register' ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-white shadow-xs' : 'flex-1 py-2 rounded-xl text-xs font-semibold text-slate-600';
+      document.getElementById('auth-submit').textContent = m === 'login' ? t('auth_submit_login') : t('auth_submit_reg');
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-err');
+      errBox.classList.add('hidden');
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      try {
+        const path = authMode === 'login' ? '/auth/login' : '/auth/register';
+        window.currentUser = await api(path, { method: 'POST', body });
+        closeAuthModal();
+        updateAuthUI();
+        await VocabApp.syncUserProgress();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    (async function boot() {
+      try { serverContent = await api('/public/content'); } catch {}
+      applyTranslations();
+
+      try { window.currentUser = await api('/auth/me'); } catch { window.currentUser = null; }
+      updateAuthUI();
+
+      try {
+        [coursesData, branchesData, grammarData] = await Promise.all([
+          api('/public/courses'),
+          api('/public/branches'),
+          api('/public/grammar'),
+        ]);
+      } catch {}
+      renderDynamicSections();
+      await VocabApp.init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>UMU Mektebi — Boshqaruv</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/js/api.js"></script>
+</head>
+<body class="bg-[#0B1220] text-slate-100 min-h-screen antialiased">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <form onsubmit="adminLogin(event)" class="bg-[#111A2E] border border-slate-800 rounded-3xl p-8 w-full max-w-sm space-y-4 shadow-2xl">
+      <div class="text-center space-y-1">
+        <h1 class="text-xl font-black text-white">UMU Mektebi — Boshqaruv</h1>
+        <p id="idle-reason" class="text-xs text-amber-400 hidden"></p>
+      </div>
+      <div id="login-err" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs font-semibold"></div>
+      <input name="login" required autocomplete="off" placeholder="Maxfiy login"
+        class="w-full px-4 py-3 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white outline-none focus:border-orange-500" />
+      <input name="password" type="password" required autocomplete="current-password" placeholder="Parol"
+        class="w-full px-4 py-3 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white outline-none focus:border-orange-500" />
+      <button type="submit" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">Kirish</button>
+    </form>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dash-view" class="hidden max-w-7xl mx-auto p-4 sm:p-8 space-y-6">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-white">UMU Mektebi — Boshqaruv</h1>
+        <p id="admin-name" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="idle-timer-badge" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-400">
+          Sessiya: 60s
+        </span>
+        <button type="button" onclick="adminLogout('')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+          Chiqish
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-atab="users" onclick="openAdminTab('users')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">O'quvchilar</button>
+      <button type="button" data-atab="content" onclick="openAdminTab('content')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Matnlar</button>
+      <button type="button" data-atab="words" onclick="openAdminTab('words')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Lug'at</button>
+      <button type="button" data-atab="categories" onclick="openAdminTab('categories')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Lug'at bo'limlari</button>
+      <button type="button" data-atab="courses" onclick="openAdminTab('courses')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Kurslar</button>
+      <button type="button" data-atab="branches" onclick="openAdminTab('branches')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Filiallar</button>
+      <button type="button" data-atab="grammar" onclick="openAdminTab('grammar')" class="atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200">Grammatika</button>
+    </div>
+
+    <!-- Dynamic Tab Content -->
+    <div id="admin-body"></div>
+  </div>
+
+  <!-- STUDENT DETAIL MODAL -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 bg-black/75 p-4 overflow-y-auto">
+    <div class="bg-[#111A2E] border border-slate-700 rounded-3xl max-w-3xl mx-auto my-8 p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="um-title" class="text-xl font-black text-white">O'quvchi ma'lumotlari</h3>
+        <button type="button" onclick="document.getElementById('user-modal').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-slate-800 text-sm">✕</button>
+      </div>
+      <div id="um-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    let isLoggedIn = false;
+    let lastActivity = Date.now();
+    let lastPing = 0;
+    let guardInterval = null;
+    let activeTab = 'users';
+
+    // 60 soniyalik harakatsizlik nazorati + server ping
+    function markActivity() {
+      if (!isLoggedIn) return;
+      lastActivity = Date.now();
+      if (Date.now() - lastPing > 25000) {
+        lastPing = Date.now();
+        api('/admin/ping').catch(() => adminLogout('Sessiya tugadi (60 soniya harakatsizlik). Qayta kiring.'));
+      }
+    }
+
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev =>
+      window.addEventListener(ev, markActivity, { passive: true })
+    );
+
+    function startIdleGuard() {
+      stopIdleGuard();
+      lastActivity = Date.now();
+      lastPing = Date.now();
+      guardInterval = setInterval(() => {
+        if (!isLoggedIn) return;
+        const idleSec = Math.floor((Date.now() - lastActivity) / 1000);
+        const rem = Math.max(0, 60 - idleSec);
+        const badge = document.getElementById('idle-timer-badge');
+        if (badge) {
+          badge.textContent = `Sessiya: ${rem}s`;
+          badge.className = rem <= 15
+            ? 'px-3 py-1.5 rounded-xl bg-rose-950 border border-rose-700 text-xs font-mono text-rose-300'
+            : 'px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-400';
+        }
+        if (idleSec >= 60) {
+          adminLogout('60 soniya harakatsizlik sababli tizimdan chiqarildingiz. Qayta kiring.');
+        }
+      }, 1000);
+    }
+
+    function stopIdleGuard() {
+      if (guardInterval) clearInterval(guardInterval);
+      guardInterval = null;
+    }
+
+    async function adminApi(path, opts) {
+      try {
+        return await api(path, opts);
+      } catch (err) {
+        if (err.status === 401) {
+          await adminLogout('Sessiya muddati tugadi. Qayta kiring.');
+        }
+        throw err;
+      }
+    }
+
+    async function adminLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-err');
+      errBox.classList.add('hidden');
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        await api('/admin/login', { method: 'POST', body });
+        e.target.reset();
+        await enterDashboard();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function adminLogout(reason) {
+      stopIdleGuard();
+      isLoggedIn = false;
+      try { await api('/auth/logout', { method: 'POST' }); } catch {}
+      document.getElementById('dash-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      const rEl = document.getElementById('idle-reason');
+      if (reason) {
+        rEl.textContent = reason;
+        rEl.classList.remove('hidden');
+      } else {
+        rEl.classList.add('hidden');
+      }
+    }
+
+    async function enterDashboard() {
+      const me = await api('/admin/me');
+      isLoggedIn = true;
+      document.getElementById('admin-name').textContent = `Admin: ${me.first_name} ${me.last_name}`;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('dash-view').classList.remove('hidden');
+      startIdleGuard();
+      openAdminTab(activeTab);
+    }
+
+    function openAdminTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.atab').forEach(b => {
+        b.className = b.dataset.atab === tab
+          ? 'atab px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white'
+          : 'atab px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700';
+      });
+      if (tab === 'users') loadUsersTab();
+      else if (tab === 'content') loadContentTab();
+      else if (tab === 'words') loadWordsTab();
+      else if (tab === 'categories') loadSimpleListTab('categories', 'Lug\'at bo\'limlari');
+      else if (tab === 'courses') loadSimpleListTab('courses', 'Kurslar');
+      else if (tab === 'branches') loadSimpleListTab('branches', 'Filiallar');
+      else if (tab === 'grammar') loadSimpleListTab('grammar', 'Grammatika');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleString('uz-UZ');
+    }
+
+    // 1. O'QUVCHILAR RO'YXATI VA TO'LIQ MA'LUMOTLAR
+    async function loadUsersTab(q = '') {
+      const box = document.getElementById('admin-body');
+      const data = await adminApi(`/admin/users?q=${encodeURIComponent(q)}`);
+      box.innerHTML = `
+        <div class="bg-[#111A2E] border border-slate-800 rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-white">Ro'yxatdan o'tgan o'quvchilar (${data.total})</h2>
+            <input type="search" value="${esc(q)}" oninput="loadUsersTab(this.value)" placeholder="Ism, familiya yoki telefon bo'yicha qidirish..."
+              class="px-4 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-white w-72 outline-none focus:border-orange-500" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-2">ID</th>
+                  <th class="py-3 px-2">Ism Familiya</th>
+                  <th class="py-3 px-2">Telefon</th>
+                  <th class="py-3 px-2">Ro'yxatdan o'tgan</th>
+                  <th class="py-3 px-2">Oxirgi kirish</th>
+                  <th class="py-3 px-2">Yodlangan</th>
+                  <th class="py-3 px-2">Takrorlash</th>
+                  <th class="py-3 px-2">Grammatika</th>
+                  <th class="py-3 px-2">O'yin</th>
+                  <th class="py-3 px-2">Holat</th>
+                  <th class="py-3 px-2">Amallar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${data.items.map(u => `
+                  <tr class="hover:bg-slate-800/40">
+                    <td class="py-3 px-2 font-mono text-slate-400">#${u.id}</td>
+                    <td class="py-3 px-2 font-bold text-white">${esc(u.first_name)} ${esc(u.last_name)}</td>
+                    <td class="py-3 px-2 font-mono text-sky-400">${esc(u.phone)}</td>
+                    <td class="py-3 px-2 text-slate-400">${esc(fmtDate(u.created_at))}</td>
+                    <td class="py-3 px-2 text-slate-400">${esc(fmtDate(u.last_login_at))}</td>
+                    <td class="py-3 px-2 text-emerald-400 font-bold">${u.words_mastered}</td>
+                    <td class="py-3 px-2 text-amber-400 font-bold">${u.words_review}</td>
+                    <td class="py-3 px-2 text-indigo-400 font-bold">${u.grammar_done}</td>
+                    <td class="py-3 px-2 text-orange-400 font-bold">${u.game_best}</td>
+                    <td class="py-3 px-2">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.is_active ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'}">
+                        ${u.is_active ? 'Faol' : 'Bloklangan'}
+                      </span>
+                    </td>
+                    <td class="py-3 px-2 flex flex-wrap gap-1.5">
+                      <button type="button" onclick="viewUserDetail(${u.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">Batafsil</button>
+                      <button type="button" onclick="toggleUserActive(${u.id}, ${!u.is_active})" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white">${u.is_active ? 'Bloklash' : 'Ochish'}</button>
+                      <button type="button" onclick="resetUserPass(${u.id})" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white">Parol</button>
+                      <button type="button" onclick="delUser(${u.id})" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white">O'chirish</button>
+                    </td>
+                  </tr>
+                `).join('') || `<tr><td colspan="11" class="py-8 text-center text-slate-500">Hali o'quvchi topilmadi</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function viewUserDetail(uid) {
+      const d = await adminApi(`/admin/users/${uid}`);
+      const u = d.user;
+      document.getElementById('um-title').textContent = `#${u.id} — ${u.first_name} ${u.last_name}`;
+      document.getElementById('um-body').innerHTML = `
+        <div class="grid sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#0B1220] border border-slate-800 text-xs">
+          <div><span class="text-slate-400">Telefon:</span> <span class="font-mono text-sky-400 font-bold">${esc(u.phone)}</span></div>
+          <div><span class="text-slate-400">Holati:</span> <span class="font-bold">${u.is_active ? 'Faol' : 'Bloklangan'}</span></div>
+          <div><span class="text-slate-400">Ro'yxatdan o'tgan:</span> <span>${esc(fmtDate(u.created_at))}</span></div>
+          <div><span class="text-slate-400">Oxirgi kirish:</span> <span>${esc(fmtDate(u.last_login_at))}</span></div>
+          <div><span class="text-slate-400">Xato urinishlar:</span> <span>${u.failed_attempts}</span></div>
+          <div><span class="text-slate-400">O'yin rekordi:</span> <span class="text-orange-400 font-bold">${d.game ? d.game.score : 0}</span></div>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-300 mb-2">O'rgangan / takrorlayotgan so'zlari (${d.words.length} ta)</h4>
+          <div class="max-h-60 overflow-y-auto space-y-1.5 text-xs">
+            ${d.words.map(w => `
+              <div class="flex justify-between p-2.5 rounded-xl bg-[#0B1220]">
+                <span><b class="text-white">${esc(w.en)}</b> — ${esc(w.uz)} / ${esc(w.qq || '')}</span>
+                <span class="${w.status === 'mastered' ? 'text-emerald-400' : 'text-amber-400'} font-bold">${esc(w.status)}</span>
+              </div>
+            `).join('') || '<div class="text-slate-500">Hali so\'z yodlamagan</div>'}
+          </div>
+        </div>
+      `;
+      document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    async function toggleUserActive(uid, is_active) {
+      await adminApi(`/admin/users/${uid}/active`, { method: 'PATCH', body: { is_active } });
+      loadUsersTab();
+    }
+
+    async function resetUserPass(uid) {
+      const r = await adminApi(`/admin/users/${uid}/reset-password`, { method: 'POST' });
+      alert(`Yangi vaqtinchalik parol: ${r.temp_password}`);
+    }
+
+    async function delUser(uid) {
+      if (!confirm('O\'quvchi butunlay o\'chirilsinmi?')) return;
+      await adminApi(`/admin/users/${uid}`, { method: 'DELETE' });
+      loadUsersTab();
+    }
+
+    // 2. SAYT MATNLARI
+    const CONTENT_KEYS = ['nav_home', 'nav_subsidy', 'nav_grammar', 'nav_vocab', 'nav_branches', 'btn_login', 'hero_title_1', 'hero_title_2', 'sub_title'];
+    async function loadContentTab() {
+      const rows = await adminApi('/admin/content');
+      const map = {};
+      rows.forEach(r => { (map[r.key] ||= {})[r.lang] = r.value; });
+      document.getElementById('admin-body').innerHTML = `
+        <div class="space-y-4">
+          <p class="text-xs text-slate-400">Bo'sh qoldirilsa, saytda standart matn ko'rinadi.</p>
+          ${CONTENT_KEYS.map(k => `
+            <div class="bg-[#111A2E] border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="font-bold text-orange-400 text-sm">${k}</div>
+              <div class="grid sm:grid-cols-4 gap-3">
+                ${['uz', 'qq', 'ru', 'en'].map(l => `
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-400 uppercase">${l}</label>
+                    <textarea id="cnt-${k}-${l}" rows="2" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-white">${esc((map[k] && map[k][l]) || '')}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" onclick="saveContentKey('${k}')" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">Saqlash</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function saveContentKey(key) {
+      for (const lang of ['uz', 'qq', 'ru', 'en']) {
+        const val = document.getElementById(`cnt-${key}-${lang}`).value.trim();
+        if (val) await adminApi('/admin/content', { method: 'PUT', body: { key, lang, value: val } });
+        else await adminApi(`/admin/content/${key}/${lang}`, { method: 'DELETE' });
+      }
+      alert('Saqlandi!');
+    }
+
+    // 3. LUG'AT VA BO'LIMLAR
+    async function loadWordsTab() {
+      const [cats, words] = await Promise.all([adminApi('/admin/categories'), adminApi('/admin/words')]);
+      document.getElementById('admin-body').innerHTML = `
+        <div class="bg-[#111A2E] border border-slate-800 rounded-3xl p-6 space-y-5">
+          <h2 class="text-lg font-extrabold">Yangi so'z qo'shish (Jami: ${words.length} ta)</h2>
+          <form onsubmit="addWord(event)" class="grid sm:grid-cols-6 gap-2.5">
+            <select name="category_id" required class="px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs">
+              ${cats.map(c => `<option value="${c.id}">${esc(tr(c.name, 'uz'))}</option>`).join('')}
+            </select>
+            <input name="en" required placeholder="English" class="px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs" />
+            <input name="uz" required placeholder="O'zbekcha" class="px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs" />
+            <input name="qq" placeholder="Qaraqalpaqsha" class="px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs" />
+            <input name="ru" required placeholder="Русский" class="px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">+ Qo'shish</button>
+          </form>
+          <div class="max-h-96 overflow-y-auto divide-y divide-slate-800 text-xs">
+            ${words.slice(0, 150).map(w => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <span><b class="text-white">${esc(w.en)}</b> — ${esc(w.uz)} | ${esc(w.qq || '')} | ${esc(w.ru)}</span>
+                <button type="button" onclick="delRes('words', ${w.id})" class="px-2.5 py-1 rounded-lg bg-rose-800 text-white">O'chirish</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addWord(e) {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      body.category_id = Number(body.category_id);
+      await adminApi('/admin/words', { method: 'POST', body });
+      loadWordsTab();
+    }
+
+    async function loadSimpleListTab(res, title) {
+      const items = await adminApi(`/admin/${res}`);
+      document.getElementById('admin-body').innerHTML = `
+        <div class="bg-[#111A2E] border border-slate-800 rounded-3xl p-6 space-y-4">
+          <h2 class="text-lg font-extrabold">${esc(title)} (${items.length})</h2>
+          <div class="space-y-2 text-xs">
+            ${items.map(it => `
+              <div class="p-3 rounded-xl bg-[#0B1220] flex items-center justify-between gap-3">
+                <div class="font-mono text-slate-300 truncate">${esc(JSON.stringify(it.name || it.title))}</div>
+                <button type="button" onclick="delRes('${res}', ${it.id})" class="px-2.5 py-1 rounded-lg bg-rose-800 text-white shrink-0">O'chirish</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function delRes(res, id) {
+      if (!confirm('O\'chirilsinmi?')) return;
+      await adminApi(`/admin/${res}/${id}`, { method: 'DELETE' });
+      openAdminTab(activeTab);
+    }
+
+    (async function checkExisting() {
+      try { await enterDashboard(); } catch {}
+    })();
+  </script>
+</body>
+</html>
