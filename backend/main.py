@@ -18,7 +18,18 @@ from admin_routes import router as admin_router, login_router as admin_login_rou
 
 load_dotenv()
 PROD = os.getenv("APP_ENV") == "production"
-ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN")
+
+def _parse_origins() -> set[str]:
+    raw = [os.getenv("ALLOWED_ORIGIN", ""), os.getenv("RENDER_EXTERNAL_URL", "")]
+    out: set[str] = set()
+    for item in raw:
+        for part in item.split(","):
+            v = part.strip().rstrip("/")
+            if v:
+                out.add(v if "://" in v else f"https://{v}")
+    return out
+
+ALLOWED_ORIGINS = _parse_origins()
 
 app = FastAPI(title="UMU Mektebi", docs_url=None if PROD else "/docs", redoc_url=None,
               openapi_url=None if PROD else "/openapi.json")
@@ -32,9 +43,9 @@ CSP = ("default-src 'self'; "
 
 @app.middleware("http")
 async def security_middleware(request: Request, call_next):
-    if request.method in ("POST", "PUT", "PATCH", "DELETE") and ALLOWED_ORIGIN:
-        origin = request.headers.get("origin")
-        if origin and origin != ALLOWED_ORIGIN:
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and ALLOWED_ORIGINS:
+        origin = (request.headers.get("origin") or "").rstrip("/")
+        if origin and origin not in ALLOWED_ORIGINS:
             return JSONResponse({"detail": "Ruxsat etilmagan manba"}, status_code=403)
     resp = await call_next(request)
     resp.headers["Content-Security-Policy"] = CSP

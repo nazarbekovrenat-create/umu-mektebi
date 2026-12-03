@@ -34,15 +34,24 @@ def main():
 
     admin_login = os.getenv("ADMIN_LOGIN", "").strip()
     admin_password = os.getenv("ADMIN_PASSWORD", "")
-    if admin_count == 0 and admin_login and admin_password:
-        print("[init_db] Creating initial admin user from environment variables...")
+    if admin_login and admin_password:
         with get_conn() as conn:
-            conn.execute(
-                """INSERT INTO users (first_name, last_name, login_hash, password_hash, role)
-                   VALUES (%s, %s, %s, %s, 'admin')
-                   ON CONFLICT (login_hash) DO NOTHING""",
-                ("Super", "Admin", hash_login(admin_login), hash_password(admin_password)),
-            )
+            if admin_count == 0:
+                print("[init_db] Creating initial admin user from environment variables...")
+                conn.execute(
+                    """INSERT INTO users (first_name, last_name, login_hash, password_hash, role)
+                       VALUES (%s, %s, %s, %s, 'admin')
+                       ON CONFLICT (login_hash) DO NOTHING""",
+                    ("Super", "Admin", hash_login(admin_login), hash_password(admin_password)),
+                )
+            else:
+                print("[init_db] Syncing admin credentials from environment variables...")
+                conn.execute(
+                    """UPDATE users
+                       SET login_hash = %s, password_hash = %s, failed_attempts = 0, locked_until = NULL, is_active = TRUE
+                       WHERE id = (SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1)""",
+                    (hash_login(admin_login), hash_password(admin_password)),
+                )
 
 
 if __name__ == "__main__":
